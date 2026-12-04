@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Eco-Chronicle · Japanese Manga HD-2D Grammar RPG</title>
 <style>
   :root {
     --font-en: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
     --font-zh: "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     --ink: #0f172a;
-    --paper: rgba(255, 252, 246, 0.95);
+    --paper: #fffcf6;
     --tok-unless: #dc2626;
     --tok-if: #2563eb;
     --tok-sothat: #0d9488;
@@ -21,135 +22,165 @@
     font-family: var(--font-en), var(--font-zh);
     background: #070b14; color: var(--ink); user-select: none;
   }
-  #stage3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; cursor: grab; }
-  #stage3d:active { cursor: grabbing; }
 
-  /* Manga Speedlines + Impact Cut-in Overlay (Canvas 2D over WebGL) */
-  #manga-fx {
-    position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 5;
-    pointer-events: none;
+  /* =========================================================================
+     TRUE 3-ROW DEDICATED VIEWPORT:
+     Row 1: Top HUD Bar  |  Row 2: 100% Unobstructed 3D Arena  |  Row 3: Quiz Dock
+     Guarantees ZERO UI panels ever cover characters or fight on ANY screen size!
+     ========================================================================= */
+  .app-shell {
+    display: grid;
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+    width: 100vw;
+    height: 100vh;
+    background: #070b14;
   }
 
-  /* Comic Cut-in Banner */
-  #cutin {
-    position: fixed; left: -120%; top: 17%; width: 120%; z-index: 8;
-    pointer-events: none; transform: skewY(-5deg);
-    background: linear-gradient(90deg, rgba(15,23,42,0.96) 0%, rgba(6,78,59,0.94) 55%, rgba(16,185,129,0.0) 100%);
-    border-top: 4px solid #fff; border-bottom: 4px solid #fde047;
-    padding: 10px 8vw; display: flex; align-items: center; gap: 22px;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.55);
-    transition: left 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s;
-    opacity: 0;
-  }
-  #cutin.show { left: -4%; opacity: 1; }
-  #cutin img { height: 92px; width: auto; filter: drop-shadow(3px 4px 0 #fde047); }
-  #cutin .cut-txt { color: #fff; text-shadow: 3px 3px 0 #000; }
-  #cutin .cut-jp { font-size: 30px; font-weight: 900; color: #fde047; letter-spacing: 0.08em; }
-  #cutin .cut-en { font-size: 19px; font-weight: 800; letter-spacing: 0.04em; }
-
-  /* Floating Damage / Status Popups */
-  #dmg-layer { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
-  .dmg-pop {
-    position: absolute; font-weight: 900; font-size: 40px; color: #fde047;
-    -webkit-text-stroke: 2.5px #0f172a; text-shadow: 4px 4px 0 #dc2626;
-    transform: translate(-50%, -50%); pointer-events: none;
-    font-family: "Impact", "Arial Black", var(--font-en);
-  }
-
-  /* Main HUD */
-  .hud {
-    position: fixed; inset: 0; z-index: 12; pointer-events: none;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 12px 16px;
-  }
+  /* Row 1: Sleek Manga Header Bar */
   .top-row {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    pointer-events: auto;
+    z-index: 20;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    background: #0f172a;
+    border-bottom: 3px solid #334155;
   }
   .manga-panel {
     background: var(--paper);
-    border: 3px solid #0f172a;
-    border-radius: 14px;
-    box-shadow: 5px 5px 0 #0f172a;
+    border: 2.5px solid #0f172a;
+    border-radius: 11px;
+    box-shadow: 3px 3px 0 #020617;
   }
 
-  /* Roster Switcher */
-  .roster-bar {
-    display: flex; align-items: center; gap: 8px; padding: 6px 10px;
-  }
-  .roster-label { font-size: 12px; font-weight: 900; text-transform: uppercase; color: #334155; padding: 0 4px; }
+  .roster-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
+  .roster-label { font-size: 11.5px; font-weight: 900; color: #334155; padding: 0 3px; }
   .char-chip {
-    display: flex; align-items: center; gap: 7px; border: 2.5px solid #0f172a;
-    background: #fff; border-radius: 10px; padding: 4px 10px 4px 6px; cursor: pointer;
-    font-family: inherit; font-size: 13px; font-weight: 800; transition: transform .12s, background .15s;
+    display: flex; align-items: center; gap: 6px; border: 2px solid #0f172a;
+    background: #fff; border-radius: 8px; padding: 3px 9px 3px 5px; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 800; transition: transform .12s, background .15s;
   }
-  .char-chip img { width: 32px; height: 32px; object-fit: contain; }
-  .char-chip.active { background: #ecfdf5; border-color: #059669; box-shadow: 2px 2px 0 #059669; transform: translateY(-1px); }
+  .char-chip img { width: 26px; height: 26px; object-fit: contain; }
+  .char-chip.active { background: #ecfdf5; border-color: #059669; box-shadow: 2px 2px 0 #059669; }
 
-  /* Camera Switcher */
-  .cam-bar { display: flex; gap: 6px; padding: 6px 8px; }
+  .cam-bar { display: flex; gap: 5px; padding: 4px 6px; }
   .cam-btn {
     border: 2px solid #0f172a; background: #f1f5f9; color: #0f172a;
-    border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 800;
+    border-radius: 7px; padding: 4px 10px; font-size: 12.5px; font-weight: 800;
     cursor: pointer; font-family: inherit;
   }
   .cam-btn.active { background: #0f172a; color: #fde047; }
 
-  /* HP & Purification Gauges */
-  .gauges { display: flex; align-items: center; gap: 14px; padding: 8px 14px; font-size: 13px; font-weight: 900; }
-  .g-bar { width: 106px; height: 12px; background: #cbd5e1; border: 2px solid #0f172a; border-radius: 6px; overflow: hidden; margin-top: 2px; }
+  .gauges { display: flex; align-items: center; gap: 12px; padding: 5px 12px; font-size: 11.5px; font-weight: 900; }
+  .g-bar { width: 88px; height: 10px; background: #cbd5e1; border: 2px solid #0f172a; border-radius: 5px; overflow: hidden; margin-top: 2px; }
   .g-fill { height: 100%; transition: width .32s cubic-bezier(.22,1,.36,1); }
   .g-hero { background: linear-gradient(90deg, #10b981, #fde047); }
   .g-boss { background: linear-gradient(90deg, #dc2626, #a855f7); }
   .g-pure { background: linear-gradient(90deg, #06b6d4, #22c55e); }
 
-  /* Bottom Battle Deck */
-  .bottom-deck {
-    pointer-events: auto;
-    display: grid; grid-template-columns: 275px 1fr; gap: 12px;
-    max-width: 1220px; width: 100%; margin: 0 auto; align-items: stretch;
+  /* Row 2: Dedicated 100% Unobstructed 3D Stage Viewport */
+  #stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    overflow: hidden;
+    background: #120f1d;
   }
-  @media (max-width: 860px) {
-    .bottom-deck { grid-template-columns: 1fr; }
-    .pic-panel { display: none; }
+  #stage3d {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab;
   }
-  .pic-panel { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-  .pic-box {
-    position: relative; width: 100%; height: 150px; border-radius: 8px; overflow: hidden;
-    border: 2.5px solid #0f172a; background: #0f172a;
-  }
-  .pic-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .pic-tag {
-    position: absolute; top: 6px; left: 6px; background: #0f172a; color: #fde047;
-    font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px;
-  }
-  .pic-cap { font-size: 12.5px; font-weight: 800; color: #1e293b; }
+  #stage3d:active { cursor: grabbing; }
 
-  .quiz-panel { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  #manga-fx {
+    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none;
+  }
+
+  /* Sleek Upper-Strip Comic Cut-in Banner (never blocks the central sword clash or CRIT text!) */
+  #cutin {
+    position: absolute; left: -120%; top: 10px; width: min(680px, 92%); z-index: 8;
+    pointer-events: none; transform: skewX(-8deg);
+    background: linear-gradient(90deg, rgba(15,23,42,0.96) 0%, rgba(6,78,59,0.94) 72%, rgba(16,185,129,0.0) 100%);
+    border: 3px solid #fde047; border-left: 8px solid #fff;
+    border-radius: 0 12px 12px 0;
+    padding: 6px 22px; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    transition: left 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s;
+    opacity: 0;
+  }
+  #cutin.show { left: 12px; opacity: 1; }
+  #cutin img { height: 58px; width: auto; filter: drop-shadow(2px 3px 0 #fde047); transform: skewX(8deg); }
+  #cutin .cut-txt { color: #fff; text-shadow: 2px 2px 0 #000; transform: skewX(8deg); }
+  #cutin .cut-jp { font-size: 22px; font-weight: 900; color: #fde047; letter-spacing: 0.06em; line-height: 1.1; }
+  #cutin .cut-en { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.95; }
+
+  /* Floating Damage / Status Popups inside #stage-wrap */
+  #dmg-layer { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+  .dmg-pop {
+    position: absolute; font-weight: 900; font-size: 36px; color: #fde047;
+    -webkit-text-stroke: 2px #0f172a; text-shadow: 3px 3px 0 #dc2626;
+    transform: translate(-50%, -50%); pointer-events: none;
+    font-family: "Impact", "Arial Black", var(--font-en);
+    white-space: nowrap;
+  }
+
+  .stage-hint {
+    position: absolute; right: 12px; bottom: 8px; z-index: 7; pointer-events: none;
+    background: rgba(15, 23, 42, 0.72); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700;
+  }
+
+  /* Row 3: Dedicated Bottom Command Dock (Never overlaps 3D Arena!) */
+  .bottom-dock-wrap {
+    z-index: 20;
+    background: #0f172a;
+    border-top: 3px solid #334155;
+    padding: 8px 14px 10px;
+  }
+  .bottom-deck {
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    gap: 10px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: stretch;
+  }
+  .pic-panel { padding: 7px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+  .pic-box {
+    position: relative; width: 100%; flex: 1; min-height: 112px; border-radius: 7px; overflow: hidden;
+    border: 2px solid #0f172a; background: #ffffff;
+  }
+  .pic-box img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+  .pic-tag {
+    position: absolute; top: 4px; left: 4px; background: #0f172a; color: #fde047;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 4px;
+  }
+  .pic-cap { font-size: 11.5px; font-weight: 800; color: #1e293b; line-height: 1.25; }
+
+  .quiz-panel { padding: 9px 14px; display: flex; flex-direction: column; gap: 6px; }
   .q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .stage-pill {
-    background: #0f172a; color: #fde047; font-size: 12.5px; font-weight: 900;
-    padding: 3px 10px; border-radius: 6px; letter-spacing: 0.03em;
+    background: #0f172a; color: #fde047; font-size: 12px; font-weight: 900;
+    padding: 2px 9px; border-radius: 5px; letter-spacing: 0.03em;
   }
-  .q-title { margin: 0; font-size: 19px; font-weight: 900; color: #0f172a; }
-  .q-title .zh { font-size: 13.5px; font-weight: 700; color: #475569; margin-left: 6px; }
+  .q-title { margin: 0; font-size: 17px; font-weight: 900; color: #0f172a; line-height: 1.25; }
+  .q-title .zh { font-size: 13px; font-weight: 700; color: #475569; margin-left: 6px; }
 
   .slot-row {
-    min-height: 46px; padding: 6px 10px; border-radius: 10px;
-    background: #f8fafc; border: 2.5px dashed #64748b;
-    display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+    min-height: 40px; padding: 5px 9px; border-radius: 9px;
+    background: #f8fafc; border: 2px dashed #64748b;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
   }
-  .slot-empty { color: #64748b; font-size: 14px; font-weight: 700; }
+  .slot-empty { color: #64748b; font-size: 13.5px; font-weight: 700; }
 
-  .bank-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .bank-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .word-tile {
-    border: 2.5px solid #0f172a; background: #fff; color: #0f172a;
-    border-radius: 9px; padding: 6px 12px; font-size: 16.5px; font-weight: 800;
-    cursor: pointer; box-shadow: 2px 3px 0 #0f172a;
+    border: 2px solid #0f172a; background: #fff; color: #0f172a;
+    border-radius: 8px; padding: 5px 11px; font-size: 15.5px; font-weight: 800;
+    cursor: pointer; box-shadow: 2px 2px 0 #0f172a;
     transition: transform .1s, box-shadow .1s, opacity .15s;
     font-family: var(--font-en);
   }
-  .word-tile:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 3px 5px 0 #0f172a; }
+  .word-tile:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 2px 4px 0 #0f172a; }
   .word-tile:active:not(:disabled) { transform: translateY(1px); box-shadow: 1px 1px 0 #0f172a; }
   .word-tile:disabled { opacity: 0.32; cursor: default; box-shadow: none; }
   .word-tile.tok-unless { background: #fef2f2; color: var(--tok-unless); border-color: var(--tok-unless); }
@@ -158,40 +189,34 @@
   .word-tile.tok-trap { background: #f5f3ff; color: var(--tok-trap); border-color: var(--tok-trap); }
 
   .fb-bar {
-    display: none; padding: 8px 12px; border-radius: 9px; border: 2px solid #0f172a;
-    font-size: 14px; font-weight: 700; line-height: 1.38; user-select: text;
+    display: none; padding: 6px 10px; border-radius: 8px; border: 2px solid #0f172a;
+    font-size: 13.5px; font-weight: 700; line-height: 1.32; user-select: text;
   }
   .fb-bar.ok { display: block; background: #dcfce7; color: #14532d; }
   .fb-bar.err { display: block; background: #fee2e2; color: #7f1d1d; }
 
   .act-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .btn-main {
-    border: 2.5px solid #0f172a; border-radius: 9px; padding: 8px 18px;
-    font-size: 15px; font-weight: 900; cursor: pointer; font-family: inherit;
-    box-shadow: 3px 3px 0 #0f172a;
+    border: 2px solid #0f172a; border-radius: 8px; padding: 6px 15px;
+    font-size: 14px; font-weight: 900; cursor: pointer; font-family: inherit;
+    box-shadow: 2px 2px 0 #0f172a;
   }
   .btn-cast { background: #fde047; color: #0f172a; }
   .btn-cast:hover { background: #facc15; }
-  .btn-sub { background: #e2e8f0; color: #0f172a; padding: 8px 12px; font-size: 13.5px; }
+  .btn-sub { background: #e2e8f0; color: #0f172a; padding: 6px 11px; font-size: 13px; }
   .btn-next { background: #10b981; color: #fff; display: none; }
+
+  /* Responsive: only hide side thumbnail on narrow phones (<680px); placed AFTER .pic-panel so it actually applies! */
+  @media (max-width: 680px) {
+    .bottom-deck { grid-template-columns: 1fr; }
+    .pic-panel { display: none; }
+  }
 </style>
 </head>
 <body>
-<div id="stage3d" aria-label="HD-2D Manga Arena"></div>
-<canvas id="manga-fx"></canvas>
-
-<div id="cutin" aria-hidden="true">
-  <img id="cutin-img" src="sprites/hero_slash.png" alt="">
-  <div class="cut-txt">
-    <div class="cut-jp" id="cutin-jp">ズバッ!! 必殺・翠風斬！</div>
-    <div class="cut-en" id="cutin-en">GRAMMAR OVERDRIVE · FULL CLAUSE LINKED!</div>
-  </div>
-</div>
-
-<div id="dmg-layer" aria-hidden="true"></div>
-
-<div class="hud">
-  <div class="top-row">
+<div class="app-shell">
+  <!-- ROW 1: TOP BAR -->
+  <header class="top-row">
     <div class="manga-panel roster-bar" role="group" aria-label="Manga Character Bank">
       <span class="roster-label">角色切換</span>
       <button class="char-chip active" data-hero="ranger">
@@ -215,36 +240,56 @@
       <div>SMOG OVERLORD<div class="g-bar"><div class="g-fill g-boss" id="g-boss" style="width:100%"></div></div></div>
       <div>淨化度<div class="g-bar"><div class="g-fill g-pure" id="g-pure" style="width:0%"></div></div></div>
     </div>
-  </div>
+  </header>
 
-  <div class="bottom-deck">
-    <div class="manga-panel pic-panel">
-      <div class="pic-box">
-        <img id="q-img" src="" alt="Classroom scene">
-        <span class="pic-tag">3D HOLO-SYNC</span>
+  <!-- ROW 2: 100% UNOBSTRUCTED 3D STAGE -->
+  <main id="stage-wrap">
+    <div id="stage3d" aria-label="HD-2D Manga Arena"></div>
+    <canvas id="manga-fx"></canvas>
+
+    <div id="cutin" aria-hidden="true">
+      <img id="cutin-img" src="sprites/hero_slash.png" alt="">
+      <div class="cut-txt">
+        <div class="cut-jp" id="cutin-jp">ズバッ!! 必殺・翠風斬！</div>
+        <div class="cut-en" id="cutin-en">EMERALD GALE SLASH · PURPOSE UNLOCKED!</div>
       </div>
-      <div class="pic-cap" id="q-cap"></div>
     </div>
 
-    <div class="manga-panel quiz-panel">
-      <div class="q-top">
-        <span class="stage-pill" id="q-pill">BATTLE 1 / 4</span>
-        <span style="font-size:12.5px;font-weight:800;color:#334155;">撳字卡儲氣 → 發動日漫衝刺連斬（含 95ms 卡肉頓幀＋集中線）</span>
-      </div>
-      <p class="q-title" id="q-title"></p>
-      <div class="slot-row" id="slot-row"></div>
-      <div class="bank-row" id="bank-row"></div>
-      <div class="fb-bar" id="fb-bar"></div>
-      <div class="act-row">
-        <div style="display:flex;gap:7px;">
-          <button class="btn-main btn-cast" id="btn-cast">⚡ SLASH 施展斬擊</button>
-          <button class="btn-main btn-sub" id="btn-undo">Undo</button>
-          <button class="btn-main btn-sub" id="btn-clear">Clear</button>
+    <div id="dmg-layer" aria-hidden="true"></div>
+    <div class="stage-hint">🖱️ 拖曳舞台可 360° 旋轉 · 滾輪縮放（後排石柱自動透視防遮擋）</div>
+  </main>
+
+  <!-- ROW 3: DEDICATED QUIZ COMMAND DOCK -->
+  <section class="bottom-dock-wrap" aria-label="Grammar Command Dock">
+    <div class="bottom-deck">
+      <div class="manga-panel pic-panel">
+        <div class="pic-box">
+          <img id="q-img" src="" alt="Classroom scene">
+          <span class="pic-tag">3D HOLO-SYNC</span>
         </div>
-        <button class="btn-main btn-next" id="btn-next">NEXT WAVE 下一波 →</button>
+        <div class="pic-cap" id="q-cap"></div>
+      </div>
+
+      <div class="manga-panel quiz-panel">
+        <div class="q-top">
+          <span class="stage-pill" id="q-pill">WAVE 1 / 4</span>
+          <span style="font-size:12px;font-weight:800;color:#334155;">撳字卡儲氣 → 發動日漫衝刺連斬（含 95ms 卡肉頓幀＋集中線）</span>
+        </div>
+        <p class="q-title" id="q-title"></p>
+        <div class="slot-row" id="slot-row"></div>
+        <div class="bank-row" id="bank-row"></div>
+        <div class="fb-bar" id="fb-bar"></div>
+        <div class="act-row">
+          <div style="display:flex;gap:7px;">
+            <button class="btn-main btn-cast" id="btn-cast">⚡ SLASH 施展斬擊</button>
+            <button class="btn-main btn-sub" id="btn-undo">Undo</button>
+            <button class="btn-main btn-sub" id="btn-clear">Clear</button>
+          </div>
+          <button class="btn-main btn-next" id="btn-next">NEXT WAVE 下一波 →</button>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script src="vendor/three.min.js"></script>
@@ -358,60 +403,55 @@
         g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.08);
       } else if (kind === 'slash') {
-        // Noise burst + dramatic anime katana ring
-        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.28, audioCtx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.07));
-        const src = audioCtx.createBufferSource(); src.buffer = buf;
-        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(1400, now);
-        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.35, now);
-        src.connect(bp); bp.connect(g); g.connect(audioCtx.destination); src.start(now);
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.22, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.055));
+        const noise = audioCtx.createBufferSource(); noise.buffer = buf;
+        const filter = audioCtx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(1900, now);
+        const ng = audioCtx.createGain(); ng.gain.setValueAtTime(0.35, now);
+        noise.connect(filter); filter.connect(ng); ng.connect(audioCtx.destination); noise.start(now);
 
-        const o = audioCtx.createOscillator(), g2 = audioCtx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now + 0.05); o.frequency.exponentialRampToValueAtTime(55, now + 0.36);
-        g2.gain.setValueAtTime(0.28, now + 0.05); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-        o.connect(g2); g2.connect(audioCtx.destination); o.start(now + 0.05); o.stop(now + 0.38);
+        const sub = audioCtx.createOscillator(), sg = audioCtx.createGain();
+        sub.type = 'sine'; sub.frequency.setValueAtTime(155, now + 0.05); sub.frequency.exponentialRampToValueAtTime(38, now + 0.34);
+        sg.gain.setValueAtTime(0.42, now + 0.05); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        sub.connect(sg); sg.connect(audioCtx.destination); sub.start(now + 0.05); sub.stop(now + 0.36);
       } else if (kind === 'miss') {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(150, now); o.frequency.linearRampToValueAtTime(82, now + 0.22);
-        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(190, now); o.frequency.linearRampToValueAtTime(110, now + 0.22);
+        g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.24);
       }
     } catch (e) {}
   }
 
   /* =========================================================================
-     3. MANGA SPEEDLINES (集中線) + FLOATING DAMAGE NUMBERS
+     3. MANGA SPEEDLINES & IMPACT FLASH OVERLAY (Sized strictly to #stage-wrap!)
      ========================================================================= */
+  const stageWrap = document.getElementById('stage-wrap');
   const fxCanvas = document.getElementById('manga-fx');
   const fxCtx = fxCanvas.getContext('2d');
-  let speedlineAlpha = 0;
-  let flashAlpha = 0;
-
-  function resizeFx() {
-    fxCanvas.width = window.innerWidth;
-    fxCanvas.height = window.innerHeight;
-  }
-  resizeFx();
+  let speedlineAlpha = 0, flashAlpha = 0;
 
   function drawMangaOverlay() {
-    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    const w = fxCanvas.width, h = fxCanvas.height;
+    fxCtx.clearRect(0, 0, w, h);
     if (flashAlpha > 0.01) {
-      fxCtx.fillStyle = `rgba(255,255,240,${flashAlpha})`;
-      fxCtx.fillRect(0, 0, fxCanvas.width, fxCanvas.height);
+      fxCtx.fillStyle = `rgba(255, 253, 230, ${flashAlpha})`;
+      fxCtx.fillRect(0, 0, w, h);
     }
     if (speedlineAlpha > 0.01) {
-      const cx = fxCanvas.width * 0.58, cy = fxCanvas.height * 0.42;
-      const maxR = Math.hypot(fxCanvas.width, fxCanvas.height);
       fxCtx.save();
-      fxCtx.strokeStyle = `rgba(255, 255, 255, ${speedlineAlpha * 0.82})`;
-      for (let i = 0; i < 68; i++) {
-        const a = (i / 68) * Math.PI * 2 + (Math.sin(i * 19.7) * 0.03);
-        const inner = 150 + (i % 5) * 38;
-        fxCtx.lineWidth = (i % 3 === 0) ? 3.5 : 1.6;
+      fxCtx.translate(w * 0.54, h * 0.52);
+      fxCtx.strokeStyle = `rgba(255, 255, 255, ${speedlineAlpha * 0.72})`;
+      const rays = 56;
+      for (let i = 0; i < rays; i++) {
+        const ang = (i / rays) * Math.PI * 2 + (performance.now() * 0.002);
+        const rIn = Math.min(w, h) * (0.25 + (i % 5) * 0.04);
+        const rOut = Math.max(w, h) * 0.95;
+        fxCtx.lineWidth = (i % 3 === 0) ? 3.2 : 1.4;
         fxCtx.beginPath();
-        fxCtx.moveTo(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner);
-        fxCtx.lineTo(cx + Math.cos(a) * maxR, cy + Math.sin(a) * maxR);
+        fxCtx.moveTo(Math.cos(ang) * rIn, Math.sin(ang) * rIn);
+        fxCtx.lineTo(Math.cos(ang) * rOut, Math.sin(ang) * rOut);
         fxCtx.stroke();
       }
       fxCtx.restore();
@@ -422,61 +462,76 @@
     const el = document.createElement('div');
     el.className = 'dmg-pop';
     el.textContent = text;
-    if (color) el.style.color = color;
     el.style.left = xPct + '%';
     el.style.top = yPct + '%';
+    if (color) el.style.color = color;
     document.getElementById('dmg-layer').appendChild(el);
-    let vy = -3.8, vx = (Math.random() - 0.5) * 1.2, y = yPct, x = xPct, life = 1.0;
-    function step() {
-      life -= 0.022;
-      if (life <= 0) { el.remove(); return; }
-      vy += 0.18;
-      y += vy * 0.25; x += vx * 0.18;
-      if (y > yPct + 2 && vy > 0) vy *= -0.45;
-      el.style.left = x + '%';
-      el.style.top = y + '%';
-      el.style.opacity = Math.min(1, life * 1.8);
-      el.style.transform = `translate(-50%, -50%) scale(${0.85 + Math.sin((1 - life) * Math.PI) * 0.35})`;
-      requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+    let t = 0;
+    const iv = setInterval(() => {
+      t += 0.04;
+      el.style.transform = `translate(-50%, calc(-50% - ${t * 46}px)) scale(${1 + Math.sin(Math.min(t * 5, Math.PI)) * 0.25})`;
+      el.style.opacity = String(Math.max(0, 1 - t * 0.95));
+      if (t >= 1.05) { clearInterval(iv); el.remove(); }
+    }, 16);
   }
 
   /* =========================================================================
-     4. HD-2D THREE.JS ENGINE + 2.5D SKELETAL VERTEX-DEFORMED MANGA RIGS
+     4. HD-2D THREE.JS STAGE + SUBDIVIDED DEFORMABLE MANGA SPRITE RIGS
      ========================================================================= */
   const stageEl = document.getElementById('stage3d');
   const scene = new THREE.Scene();
-  const smogBg = new THREE.Color(0x131122);
-  const pureBg = new THREE.Color(0x0b392c);
+  const smogBg = new THREE.Color(0x130f21);
+  const pureBg = new THREE.Color(0x09342b);
   scene.background = smogBg.clone();
-  scene.fog = new THREE.FogExp2(0x131122, 0.036);
+  scene.fog = new THREE.FogExp2(smogBg.getHex(), 0.032);
 
-  const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+  function getStageSize() {
+    return {
+      w: Math.max(320, stageWrap.clientWidth || window.innerWidth),
+      h: Math.max(240, stageWrap.clientHeight || 420)
+    };
+  }
+
+  const initSz = getStageSize();
+  const camera = new THREE.PerspectiveCamera(42, initSz.w / initSz.h, 0.1, 120);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(initSz.w, initSz.h);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   if (THREE.ACESFilmicToneMapping) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
   }
   stageEl.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xd1fae5, 0x1e1b4b, 0.85));
+  function syncStageViewport() {
+    const sz = getStageSize();
+    fxCanvas.width = sz.w;
+    fxCanvas.height = sz.h;
+    camera.aspect = sz.w / sz.h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(sz.w, sz.h);
+  }
+  syncStageViewport();
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => syncStageViewport()).observe(stageWrap);
+  }
+  window.addEventListener('resize', syncStageViewport);
+
+  // Lighting
+  scene.add(new THREE.HemisphereLight(0xd1fae5, 0x1e1b4b, 0.88));
   const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
-  dirLight.position.set(5, 12, 8);
+  dirLight.position.set(6, 12, 8);
   dirLight.castShadow = true;
   scene.add(dirLight);
 
-  const heroPointLight = new THREE.PointLight(0x10b981, 2.2, 10);
+  const heroPointLight = new THREE.PointLight(0x10b981, 2.0, 9);
   scene.add(heroPointLight);
-  const bossPointLight = new THREE.PointLight(0xa855f7, 2.4, 12);
-  bossPointLight.position.set(2.5, 2.5, -0.5);
+  const bossPointLight = new THREE.PointLight(0xa855f7, 2.4, 13);
+  bossPointLight.position.set(2.8, 2.5, -1.2);
   scene.add(bossPointLight);
 
-  // HD-2D Stone Sanctuary Floor
+  // Tiled HD-2D Sanctuary Arena Floor
   function makeArenaTex() {
     const c = document.createElement('canvas'); c.width = c.height = 512;
     const ctx = c.getContext('2d');
@@ -493,33 +548,43 @@
     return t;
   }
   const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(19, 64),
+    new THREE.CircleGeometry(20, 64),
     new THREE.MeshStandardMaterial({ map: makeArenaTex(), roughness: 0.78, metalness: 0.14 })
   );
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
   scene.add(floor);
 
-  // Torii-inspired Eco Pillars + Crystals + Blooming Lantern Flowers
-  const crystals = [], blossoms = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.45;
-    const px = Math.cos(a) * 8.6, pz = Math.sin(a) * 6.8 - 1.2;
-    const pil = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.38, 0.48, 5.2, 8),
-      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 })
-    );
+  // Subtle glowing stage duel circle on floor
+  const stageCircle = new THREE.Mesh(
+    new THREE.RingGeometry(4.3, 4.48, 64),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.28 })
+  );
+  stageCircle.rotation.x = -Math.PI / 2; stageCircle.position.y = 0.015;
+  scene.add(stageCircle);
+
+  // Rear-Stage Amphitheatre Sanctuary Pillars + Crystals + Blooming Lantern Flowers
+  // Placed wide & deep behind the stage (|x| >= 5.2, z <= -4.5) so zero pillars touch Hero, Boss, or Holo-Board,
+  // AND registered in occluders[] for smooth auto-transparency if the user orbits behind them!
+  const pillars = [], crystals = [], blossoms = [], occluders = [];
+  const rearArcAngles = [Math.PI * 1.07, Math.PI * 1.20, Math.PI * 1.34, Math.PI * 1.66, Math.PI * 1.80, Math.PI * 1.93];
+  for (let i = 0; i < rearArcAngles.length; i++) {
+    const a = rearArcAngles[i];
+    const px = Math.cos(a) * 11.4, pz = Math.sin(a) * 7.2 - 3.1;
+    const pilMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, transparent: false, opacity: 1 });
+    const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.46, 5.2, 8), pilMat);
     pil.position.set(px, 2.6, pz); pil.castShadow = true; scene.add(pil);
-    const cr = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.4, 0),
-      new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x581c87, emissiveIntensity: 0.9 })
-    );
+    pillars.push(pil);
+
+    const crMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, emissive: 0x581c87, emissiveIntensity: 0.9, transparent: false, opacity: 1 });
+    const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.4, 0), crMat);
     cr.position.set(px, 5.7, pz); scene.add(cr); crystals.push(cr);
+    occluders.push({ meshes: [pil, cr], x: px, z: pz, radius: 1.85, curOpacity: 1 });
 
     const flower = new THREE.Mesh(
       new THREE.DodecahedronGeometry(0.28, 0),
       new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xca8a04, emissiveIntensity: 0.5 })
     );
-    flower.position.set(px * 0.76, -0.8, pz * 0.76);
+    flower.position.set(px * 0.82, -0.8, pz * 0.82);
     scene.add(flower); blossoms.push(flower);
   }
 
@@ -547,14 +612,13 @@
   function createMangaRig(w, h, idleUrl, actionUrl) {
     const group = new THREE.Group();
     const geo = new THREE.PlaneGeometry(w, h, 16, 22);
-    // Shift geometry upward so y=0 is right at the character's boots!
-    geo.translate(0, h * 0.5, 0);
+    geo.translate(0, h * 0.5, 0); // y=0 pinned cleanly at character's boots
     const basePos = Float32Array.from(geo.attributes.position.array);
 
     const idleTex = loadCrispTex(idleUrl);
     const actTex = loadCrispTex(actionUrl);
     const mat = new THREE.MeshBasicMaterial({
-      map: idleTex, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide
+      map: idleTex, transparent: true, alphaTest: 0.06, depthWrite: true, side: THREE.DoubleSide
     });
     const mesh = new THREE.Mesh(geo, mat);
     group.add(mesh);
@@ -589,11 +653,9 @@
         const invH = 1.0 / this.h;
         for (let i = 0; i < arr.length; i += 3) {
           const bx = this.basePos[i], by = this.basePos[i + 1], bz = this.basePos[i + 2];
-          const ny = Math.max(0, Math.min(1, by * invH)); // 0 at boots, 1 at head
-          // Foot-pinned breathing + forward/backward lean
+          const ny = Math.max(0, Math.min(1, by * invH));
           const breath = Math.sin(time * 3.1) * 0.032 * ny;
           const leanShift = this.lean * Math.pow(ny, 1.35);
-          // Trailing cape/hair wind ripple on trailing side
           const trailSide = facingRight ? Math.max(0, 0.5 - (bx / this.w + 0.5)) : Math.max(0, (bx / this.w + 0.5) - 0.5);
           const windX = Math.sin(ny * 4.5 - time * 5.2) * 0.075 * trailSide * ny * this.windAmp;
           const windZ = Math.cos(ny * 5.5 - time * 4.6) * 0.095 * trailSide * ny * this.windAmp;
@@ -612,22 +674,22 @@
   }
 
   let currentHeroKey = 'ranger';
-  const heroRig = createMangaRig(2.95, 3.15, ROSTER.ranger.idle, ROSTER.ranger.slash);
-  const HERO_HOME = new THREE.Vector3(-2.45, 0, 0.75);
+  const heroRig = createMangaRig(2.85, 3.05, ROSTER.ranger.idle, ROSTER.ranger.slash);
+  const HERO_HOME = new THREE.Vector3(-2.35, 0, 0.65);
   heroRig.group.position.copy(HERO_HOME);
   scene.add(heroRig.group);
 
-  const bossRig = createMangaRig(3.85, 4.05, 'sprites/boss_idle.png', 'sprites/boss_hit.png');
-  const BOSS_HOME = new THREE.Vector3(2.45, 0, -0.55);
+  const bossRig = createMangaRig(3.65, 3.85, 'sprites/boss_idle.png', 'sprites/boss_hit.png');
+  const BOSS_HOME = new THREE.Vector3(2.35, 0, -0.45);
   bossRig.group.position.copy(BOSS_HOME);
   scene.add(bossRig.group);
 
-  // Afterimage Ghost Pool (3 translucent anime dash echoes!)
+  // Afterimage Ghost Pool (3 translucent anime dash echoes)
   const ghosts = [];
   for (let i = 0; i < 3; i++) {
     const gMat = new THREE.MeshBasicMaterial({ map: heroRig.idleTex, transparent: true, opacity: 0, depthWrite: false });
-    const gGeo = new THREE.PlaneGeometry(2.95, 3.15);
-    gGeo.translate(0, 1.575, 0);
+    const gGeo = new THREE.PlaneGeometry(2.85, 3.05);
+    gGeo.translate(0, 1.525, 0);
     const gMesh = new THREE.Mesh(gGeo, gMat);
     scene.add(gMesh);
     ghosts.push({ mesh: gMesh, mat: gMat, life: 0 });
@@ -635,8 +697,8 @@
 
   // Aura Ring + Orbiting Clause Charge Orbs
   const auraRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.85, 1.18, 40),
-    new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    new THREE.RingGeometry(0.82, 1.15, 40),
+    new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false })
   );
   auraRing.rotation.x = -Math.PI / 2; auraRing.position.y = 0.03;
   scene.add(auraRing);
@@ -647,43 +709,46 @@
     o.visible = false; scene.add(o); orbs.push(o);
   }
 
-  // 3D Crescent Anime Slash Arc Mesh
+  // 3D Crescent Anime Slash Arc Mesh (hidden when inactive so it never writes depth!)
   const slashArc = new THREE.Mesh(
     new THREE.RingGeometry(1.1, 2.35, 32, 1, -0.8, 2.2),
-    new THREE.MeshBasicMaterial({ color: 0x6ee7b7, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    new THREE.MeshBasicMaterial({ color: 0x6ee7b7, side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false })
   );
-  slashArc.position.set(1.9, 2.0, -0.2);
+  slashArc.visible = false;
+  slashArc.position.set(1.85, 1.95, -0.15);
   slashArc.rotation.z = -0.35;
   scene.add(slashArc);
 
-  // 3D Holographic Classroom Picture Board in Background
-  const holoCanvas = document.createElement('canvas'); holoCanvas.width = 512; holoCanvas.height = 320;
+  // 3D Holographic Classroom Picture Board in Rear Center Sanctuary (clean uncropped contain fit!)
+  const holoCanvas = document.createElement('canvas'); holoCanvas.width = 512; holoCanvas.height = 340;
   const holoTex = new THREE.CanvasTexture(holoCanvas);
-  const holoBoard = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.2, 2.62),
-    new THREE.MeshBasicMaterial({ map: holoTex })
-  );
-  holoBoard.position.set(0, 3.65, -4.6);
-  const holoFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(4.42, 2.84, 0.1),
-    new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0d9488, emissiveIntensity: 0.35 })
-  );
-  holoFrame.position.set(0, 3.65, -4.66);
+  const holoBoardMat = new THREE.MeshBasicMaterial({ map: holoTex, transparent: false, opacity: 1 });
+  const holoBoard = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.52), holoBoardMat);
+  holoBoard.position.set(0, 2.95, -6.2);
+  const holoFrameMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x0d9488, emissiveIntensity: 0.38, transparent: false, opacity: 1 });
+  const holoFrame = new THREE.Mesh(new THREE.BoxGeometry(4.02, 2.74, 0.1), holoFrameMat);
+  holoFrame.position.set(0, 2.95, -6.26);
   scene.add(holoFrame, holoBoard);
+  occluders.push({ meshes: [holoFrame, holoBoard], x: 0, z: -6.23, radius: 2.4, curOpacity: 1, isHolo: true });
 
   function syncHoloBoard(q) {
     const ctx = holoCanvas.getContext('2d');
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 320);
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, 496, 304);
-    ctx.fillStyle = '#fde047'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(q.pill, 24, 56);
-    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 25px sans-serif'; ctx.fillText(q.cap, 24, 168);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 512, 340);
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 6; ctx.strokeRect(6, 6, 500, 328);
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 20px sans-serif'; ctx.fillText(q.pill, 20, 42);
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 22px sans-serif'; ctx.fillText(q.cap, 20, 180);
     holoTex.needsUpdate = true;
     const im = new Image();
     im.onload = () => {
       try {
-        ctx.drawImage(im, 0, 0, 512, 268);
-        ctx.fillStyle = 'rgba(15,23,42,0.88)'; ctx.fillRect(0, 268, 512, 52);
-        ctx.fillStyle = '#fde047'; ctx.font = 'bold 20px sans-serif'; ctx.fillText(q.cap, 16, 301);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(10, 44, 492, 286);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(10, 10, 492, 34);
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 18px sans-serif'; ctx.fillText(q.pill, 18, 33);
+        // Contain-fit image cleanly inside (14, 48, 484, 278) so zero embedded text is ever cropped!
+        const boxW = 484, boxH = 278;
+        const scale = Math.min(boxW / im.width, boxH / im.height);
+        const dw = im.width * scale, dh = im.height * scale;
+        ctx.drawImage(im, 14 + (boxW - dw) * 0.5, 48 + (boxH - dh) * 0.5, dw, dh);
         holoTex.needsUpdate = true;
       } catch (e) {}
     };
@@ -709,12 +774,11 @@
   /* =========================================================================
      5. 6-PHASE REAL-GAME COMBAT CHOREOGRAPHY + 95ms HIT-STOP + CAMERA RIG
      ========================================================================= */
-  // state: 'idle' | 'combo' | 'enemy_counter'
   const anim = { mode: 'idle', t: 0, hitTriggered: false, hitStop: 0, ghostTick: 0 };
   let camMode = 'cinema';
-  const orbit = { theta: 0.0, phi: 1.26, radius: 9.6, drag: false, lx: 0, ly: 0 };
-  const camDesired = new THREE.Vector3(0, 2.65, 8.8);
-  const camLook = new THREE.Vector3(0, 1.85, -0.2);
+  const orbit = { theta: 0.0, phi: 1.28, radius: 9.8, drag: false, lx: 0, ly: 0 };
+  const camDesired = new THREE.Vector3(0, 2.35, 9.5);
+  const camLook = new THREE.Vector3(0, 1.85, -0.35);
   const curLook = camLook.clone();
   let camShake = 0, purity = 0, heroHp = 100, bossHp = 100;
 
@@ -730,7 +794,7 @@
   renderer.domElement.addEventListener('wheel', e => {
     e.preventDefault();
     if (camMode !== 'orbit') setCam('orbit');
-    orbit.radius = Math.max(5.2, Math.min(15.5, orbit.radius * (e.deltaY > 0 ? 1.07 : 0.93)));
+    orbit.radius = Math.max(5.5, Math.min(15.5, orbit.radius * (e.deltaY > 0 ? 1.07 : 0.93)));
   }, { passive: false });
 
   function setCam(m) {
@@ -760,7 +824,7 @@
     anim.mode = 'combo'; anim.t = 0; anim.hitTriggered = false; anim.ghostTick = 0;
     const cut = document.getElementById('cutin');
     cut.classList.add('show');
-    setTimeout(() => cut.classList.remove('show'), 920);
+    setTimeout(() => cut.classList.remove('show'), 860);
   }
 
   function triggerEnemyCounter() {
@@ -857,7 +921,7 @@
   };
 
   /* =========================================================================
-     7. 60FPS MAIN LOOP (Hit-Stop, Mesh Deformation, Ghosts, Dynamic Camera)
+     7. 60FPS MAIN LOOP (Hit-Stop, Mesh Deformation, Ghosts, Sightline Auto-Fade)
      ========================================================================= */
   const clock = new THREE.Clock();
   let ghostIdx = 0;
@@ -866,7 +930,6 @@
     requestAnimationFrame(tick);
     const rawDt = Math.min(clock.getDelta(), 0.05);
 
-    // Hit-stop freezes character action frames while keeping dramatic camera micro-vibration!
     let dt = rawDt;
     if (anim.hitStop > 0) {
       anim.hitStop = Math.max(0, anim.hitStop - rawDt);
@@ -877,7 +940,7 @@
     // World purification color transition
     scene.background.lerp(smogBg.clone().lerp(pureBg, purity), rawDt * 2.5);
     scene.fog.color.copy(scene.background);
-    scene.fog.density = 0.036 - purity * 0.02;
+    scene.fog.density = 0.032 - purity * 0.018;
     crystals.forEach((c, i) => {
       c.rotation.y = elapsed + i;
       c.material.color.lerp(new THREE.Color(purity > 0.4 ? 0x34d399 : 0x7c3aed), rawDt * 3);
@@ -892,18 +955,16 @@
       anim.t += dt;
       const t = anim.t;
       if (t < 0.16) {
-        // Phase 1: Anticipation crouch
         const p = t / 0.16;
         heroRig.squashY = 1 - p * 0.15;
         heroRig.squashX = 1 + p * 0.13;
         heroRig.lean = -0.22 * p;
         heroRig.windAmp = 2.2;
       } else if (t < 0.35) {
-        // Phase 2: High-speed anime dash across the 3D arena + afterimages!
         const p = (t - 0.16) / 0.19;
         const ease = 1 - Math.pow(1 - p, 3);
-        heroRig.group.position.x = THREE.MathUtils.lerp(HERO_HOME.x, 1.05, ease);
-        heroRig.group.position.z = THREE.MathUtils.lerp(HERO_HOME.z, -0.35, ease);
+        heroRig.group.position.x = THREE.MathUtils.lerp(HERO_HOME.x, 0.95, ease);
+        heroRig.group.position.z = THREE.MathUtils.lerp(HERO_HOME.z, -0.3, ease);
         heroRig.group.position.y = Math.sin(p * Math.PI) * 0.48;
         heroRig.squashY = 1.08; heroRig.squashX = 0.94; heroRig.lean = 0.34;
         heroRig.setPose(p > 0.42);
@@ -916,40 +977,40 @@
           g.mat.opacity = 0.48; g.life = 1.0;
         }
       } else if (t < 0.68) {
-        // Phase 3 & 4: SLASH IMPACT + 95ms HIT-STOP + BOSS KNOCKBACK!
         if (!anim.hitTriggered) {
           anim.hitTriggered = true;
-          anim.hitStop = 0.095; // 95ms authentic anime fighting-game hit-stop!
+          anim.hitStop = 0.095;
           speedlineAlpha = 1.0;
-          flashAlpha = 0.55;
-          camShake = 0.42;
+          flashAlpha = 0.52;
+          camShake = 0.38;
           playSfx('slash');
           heroRig.setPose(true);
           bossRig.setPose(true);
+          slashArc.visible = true;
           slashArc.material.opacity = 1.0;
           slashArc.rotation.z = -0.6;
           bossHp = Math.max(0, bossHp - 25);
           purity = Math.min(1, purity + 0.25);
           syncGauges();
-          spawnSparks(new THREE.Vector3(2.1, 2.0, -0.4), ROSTER[currentHeroKey].slashHex);
-          spawnDamageText('250 CRIT!!', 66, 34, '#fde047');
+          spawnSparks(new THREE.Vector3(2.0, 1.95, -0.35), ROSTER[currentHeroKey].slashHex);
+          spawnDamageText('250 CRIT!!', 73, 46, '#fde047'); // Positioned cleanly over Boss, well below top cut-in strip!
         }
         const p = (t - 0.35) / 0.33;
-        bossRig.group.position.x = BOSS_HOME.x + Math.sin(p * Math.PI) * 0.95;
-        bossRig.lean = 0.35 * Math.sin(p * Math.PI);
+        bossRig.group.position.x = BOSS_HOME.x + Math.sin(p * Math.PI) * 0.9;
+        bossRig.lean = 0.34 * Math.sin(p * Math.PI);
         bossRig.squashX = 1 + 0.14 * Math.sin(p * Math.PI);
         slashArc.rotation.z = -0.6 + p * 1.4;
         slashArc.scale.setScalar(1 + p * 0.45);
         slashArc.material.opacity = Math.max(0, 1 - p * 1.35);
+        slashArc.visible = slashArc.material.opacity > 0.01;
       } else if (t < 1.05) {
-        // Phase 5: Graceful backflip vault back to home stance
         const p = (t - 0.68) / 0.37;
         const ease = 1 - Math.pow(1 - p, 2);
         heroRig.setPose(false);
         bossRig.setPose(false);
-        heroRig.group.position.x = THREE.MathUtils.lerp(1.05, HERO_HOME.x, ease);
-        heroRig.group.position.z = THREE.MathUtils.lerp(-0.35, HERO_HOME.z, ease);
-        heroRig.group.position.y = Math.sin(p * Math.PI) * 0.65;
+        heroRig.group.position.x = THREE.MathUtils.lerp(0.95, HERO_HOME.x, ease);
+        heroRig.group.position.z = THREE.MathUtils.lerp(-0.3, HERO_HOME.z, ease);
+        heroRig.group.position.y = Math.sin(p * Math.PI) * 0.62;
         heroRig.lean = -0.18 * Math.sin(p * Math.PI);
         heroRig.squashY = 1; heroRig.squashX = 1;
         bossRig.group.position.copy(BOSS_HOME);
@@ -959,22 +1020,23 @@
         heroRig.group.position.copy(HERO_HOME);
         heroRig.lean = 0; heroRig.squashX = 1; heroRig.squashY = 1; heroRig.windAmp = 1;
         slashArc.material.opacity = 0;
+        slashArc.visible = false;
       }
     } else if (anim.mode === 'enemy_counter') {
       anim.t += dt;
       const t = anim.t;
       if (t < 0.42) {
         const p = t / 0.42;
-        bossRig.group.position.x = THREE.MathUtils.lerp(BOSS_HOME.x, -0.9, Math.sin(p * Math.PI));
+        bossRig.group.position.x = THREE.MathUtils.lerp(BOSS_HOME.x, -0.85, Math.sin(p * Math.PI));
         bossRig.lean = -0.28 * Math.sin(p * Math.PI);
         if (t > 0.18 && !anim.hitTriggered) {
           anim.hitTriggered = true;
           anim.hitStop = 0.065;
-          camShake = 0.32;
+          camShake = 0.3;
           heroHp = Math.max(15, heroHp - 15);
           syncGauges();
-          spawnSparks(new THREE.Vector3(-1.8, 1.7, 0.6), 0xf87171);
-          spawnDamageText('GUARD -15', 32, 42, '#f87171');
+          spawnSparks(new THREE.Vector3(-1.8, 1.7, 0.55), 0xf87171);
+          spawnDamageText('GUARD -15', 28, 48, '#f87171');
         }
         heroRig.lean = -0.25 * Math.sin(p * Math.PI);
         heroRig.squashY = 1 - 0.1 * Math.sin(p * Math.PI);
@@ -999,7 +1061,7 @@
     orbs.forEach((o, k) => {
       if (!o.visible) return;
       const a = elapsed * 3.4 + k * 1.5;
-      o.position.set(heroRig.group.position.x + Math.cos(a) * 0.95, 1.55 + Math.sin(a * 1.7) * 0.3, heroRig.group.position.z + Math.sin(a) * 0.65);
+      o.position.set(heroRig.group.position.x + Math.cos(a) * 0.95, 1.5 + Math.sin(a * 1.7) * 0.28, heroRig.group.position.z + Math.sin(a) * 0.65);
     });
 
     // Decay ghosts, sparks & manga overlays
@@ -1017,26 +1079,28 @@
     flashAlpha = Math.max(0, flashAlpha - rawDt * 5.5);
     drawMangaOverlay();
 
-    // Coherent Anime Camera Choreography
+    // Aspect-Aware Camera Distance (automatically pulls slightly back on narrow split-panes so both Hero & Boss stay 100% inside frame!)
+    const aspectPull = camera.aspect < 1.35 ? (1.35 - camera.aspect) * 3.4 : 0;
+
     if (camMode === 'cinema') {
       if (anim.mode === 'combo' && anim.t > 0.16 && anim.t < 0.72) {
-        // Dramatic low-angle anime action zoom tracking the clash!
-        camDesired.set(0.85, 2.05, 5.85);
-        camLook.set(1.65, 1.95, -0.45);
+        camDesired.set(0.65, 2.15, 6.6 + aspectPull * 0.6);
+        camLook.set(1.35, 1.85, -0.35);
       } else {
-        camDesired.set(0.0, 2.55, 8.75);
-        camLook.set(0.1, 1.85, -0.5);
+        camDesired.set(0.0, 2.35, 9.45 + aspectPull);
+        camLook.set(0.05, 1.88, -0.45);
       }
     } else if (camMode === 'shoulder') {
-      camDesired.set(-4.35, 2.75, 4.55);
-      camLook.set(1.85, 1.95, -0.75);
+      // Over-the-shoulder framing keeping BOTH Hero (left) and Boss (right) 100% inside viewport!
+      camDesired.set(-3.35, 2.35, 6.85 + aspectPull * 0.85);
+      camLook.set(0.45, 1.85, -0.45);
     } else {
       camDesired.set(
         Math.sin(orbit.theta) * Math.sin(orbit.phi) * orbit.radius,
-        Math.cos(orbit.phi) * orbit.radius + 1.2,
+        Math.cos(orbit.phi) * orbit.radius + 1.3,
         Math.cos(orbit.theta) * Math.sin(orbit.phi) * orbit.radius
       );
-      camLook.set(0, 1.8, -0.4);
+      camLook.set(0, 1.85, -0.35);
     }
     camera.position.lerp(camDesired, 1 - Math.exp(-rawDt * 7.5));
     curLook.lerp(camLook, 1 - Math.exp(-rawDt * 8.5));
@@ -1046,15 +1110,53 @@
       camera.position.y += (Math.random() - 0.5) * camShake;
     }
     camera.lookAt(curLook);
+
+    // Subtle HD-2D Octopath-style Y-axis yaw toward camera so 2.5D sprites never look paper-thin or clip in angled/orbit views!
+    heroRig.group.rotation.y = Math.atan2(camera.position.x - heroRig.group.position.x, camera.position.z - heroRig.group.position.z) * 0.45;
+    bossRig.group.rotation.y = Math.atan2(camera.position.x - bossRig.group.position.x, camera.position.z - bossRig.group.position.z) * 0.45;
+
+    // Real-time Camera-to-Fight Sightline Occlusion Auto-Fade (360° Orbit protection)
+    const sightTargets = [
+      { x: heroRig.group.position.x, z: heroRig.group.position.z },
+      { x: bossRig.group.position.x, z: bossRig.group.position.z },
+      { x: 0, z: 0.1 }
+    ];
+    for (let i = 0; i < occluders.length; i++) {
+      const occ = occluders[i];
+      let blocked = false;
+      if (occ.isHolo && camera.position.z < occ.z + 0.8) {
+        blocked = true;
+      } else {
+        for (let k = 0; k < sightTargets.length; k++) {
+          const tx = sightTargets[k].x, tz = sightTargets[k].z;
+          const vx = tx - camera.position.x, vz = tz - camera.position.z;
+          const segLenSq = vx * vx + vz * vz;
+          if (segLenSq < 0.001) continue;
+          const proj = ((occ.x - camera.position.x) * vx + (occ.z - camera.position.z) * vz) / segLenSq;
+          if (proj > 0.04 && proj < 0.96) {
+            const cx = camera.position.x + proj * vx;
+            const cz = camera.position.z + proj * vz;
+            const distSq = (occ.x - cx) * (occ.x - cx) + (occ.z - cz) * (occ.z - cz);
+            if (distSq < occ.radius * occ.radius) { blocked = true; break; }
+          }
+        }
+      }
+      const targetOp = blocked ? 0.10 : 1.0;
+      occ.curOpacity += (targetOp - occ.curOpacity) * Math.min(1, rawDt * 12);
+      const needTrans = occ.curOpacity < 0.985;
+      for (let m = 0; m < occ.meshes.length; m++) {
+        const mat = occ.meshes[m].material;
+        if (mat.transparent !== needTrans) {
+          mat.transparent = needTrans;
+          mat.needsUpdate = true;
+        }
+        mat.opacity = needTrans ? occ.curOpacity : 1.0;
+        mat.depthWrite = !needTrans;
+      }
+    }
+
     renderer.render(scene, camera);
   }
-
-  window.addEventListener('resize', () => {
-    resizeFx();
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
 
   loadQuestion();
   tick();
