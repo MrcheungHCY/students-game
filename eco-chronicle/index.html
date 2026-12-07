@@ -21,16 +21,24 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
     font-family: var(--font-en), var(--font-zh);
     background: #050811; color: var(--ink); user-select: none;
     touch-action: manipulation;
   }
 
   .app-shell {
+    position: fixed;
+    top: 0; left: 0; right: 0;
     display: grid;
-    grid-template-rows: auto minmax(240px, 1fr) auto;
-    width: 100vw; height: 100vh; background: #050811;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(110px, 1fr) minmax(0, auto);
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-h, 100dvh);
+    background: #050811;
+    overflow: hidden;
   }
   .top-row, .bottom-dock-wrap {
     transition: opacity 0.22s ease, transform 0.24s ease;
@@ -38,11 +46,14 @@
   body.cinematic-ca .top-row { opacity: 0; pointer-events: none; transform: translateY(-20px); }
   body.cinematic-ca .bottom-dock-wrap { opacity: 0.02; pointer-events: none; }
 
-  /* Row 1: Top HUD */
+  /* Row 1: Top HUD (1-row fit on iPad Chrome/Safari) */
   .top-row {
-    z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
-    padding: 6px 12px; background: #0f172a; border-bottom: 3px solid #334155;
+    z-index: 20; min-width: 0; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 5px 10px; background: #0f172a; border-bottom: 3px solid #334155;
+    overflow-x: auto; scrollbar-width: none;
   }
+  .top-row::-webkit-scrollbar { display: none; }
+  .top-row > * { flex-shrink: 0; }
   .manga-panel {
     background: var(--paper); border: 2.5px solid #0f172a; border-radius: 10px; box-shadow: 3px 3px 0 #020617;
   }
@@ -51,17 +62,17 @@
   .mode-tab {
     border: 2px solid #0f172a; background: #f1f5f9; color: #0f172a;
     border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 900;
-    cursor: pointer; font-family: inherit; touch-action: none;
+    cursor: pointer; font-family: inherit; touch-action: manipulation;
   }
   .mode-tab.active { background: #fde047; color: #0f172a; box-shadow: 2px 2px 0 #0f172a; }
   .mode-tab.vs.active { background: #ef4444; color: #fff; }
 
-  .roster-bar { display: flex; align-items: center; gap: 4px; padding: 3px 7px; flex-wrap: wrap; }
+  .roster-bar { display: flex; align-items: center; gap: 4px; padding: 3px 7px; flex-wrap: nowrap; }
   .roster-label { font-size: 11px; font-weight: 900; color: #334155; padding: 0 3px; }
   .char-chip {
     display: flex; align-items: center; gap: 4px; border: 2px solid #0f172a;
     background: #fff; border-radius: 8px; padding: 2px 7px 2px 3px; cursor: pointer;
-    font-family: inherit; font-size: 11.5px; font-weight: 900; touch-action: none;
+    font-family: inherit; font-size: 11.5px; font-weight: 900; touch-action: manipulation;
     transition: transform .1s, background .15s;
   }
   .char-chip img { width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
@@ -71,11 +82,12 @@
   .cam-btn {
     border: 2px solid #0f172a; background: #f1f5f9; color: #0f172a;
     border-radius: 7px; padding: 4px 8px; font-size: 11.5px; font-weight: 800;
-    cursor: pointer; font-family: inherit; touch-action: none;
+    cursor: pointer; font-family: inherit; touch-action: manipulation;
   }
   .cam-btn.active { background: #0f172a; color: #fde047; }
 
   .gauges { display: flex; align-items: center; gap: 10px; padding: 4px 11px; font-size: 11px; font-weight: 900; }
+  #left-hp-lbl, #right-hp-lbl { display: inline-block; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .g-bar { width: 88px; height: 10px; background: #cbd5e1; border: 2px solid #0f172a; border-radius: 5px; overflow: hidden; margin-top: 2px; }
   .g-fill { height: 100%; transition: width .28s cubic-bezier(.22,1,.36,1); }
   .g-hero { background: linear-gradient(90deg, #2563eb, #10b981); }
@@ -84,9 +96,9 @@
 
   /* Row 2: 100% Unobstructed 3D Arena */
   #stage-wrap {
-    position: relative; width: 100%; height: 100%; min-height: 240px; overflow: hidden; background: #100d1c;
+    position: relative; min-width: 0; width: 100%; height: 100%; min-height: 110px; overflow: hidden; background: #100d1c;
   }
-  #stage3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; }
+  #stage3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; touch-action: none; }
   #stage3d:active { cursor: grabbing; }
   #manga-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 
@@ -123,13 +135,16 @@
     font-family: "Impact", "Arial Black", var(--font-en); white-space: nowrap;
   }
 
-  /* Row 3: Clean In-Game Command Dock */
+  /* Row 3: Clean In-Game Command Dock (Guaranteed visible on iPad Chrome/Safari) */
   .bottom-dock-wrap {
-    z-index: 20; background: #0f172a; border-top: 3px solid #334155; padding: 8px 14px 10px;
+    z-index: 20; min-width: 0; background: #0f172a; border-top: 3px solid #334155;
+    padding: 7px 14px max(9px, env(safe-area-inset-bottom));
+    max-height: 62dvh; max-height: calc(var(--app-h, 100dvh) * 0.62);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
   .quiz-panel {
-    max-width: 1220px; width: 100%; margin: 0 auto; padding: 10px 16px;
-    display: flex; flex-direction: column; gap: 6px; min-height: 168px; justify-content: space-between;
+    max-width: 1220px; width: 100%; margin: 0 auto; padding: 9px 15px;
+    display: flex; flex-direction: column; gap: 6px; min-height: 0; justify-content: space-between;
   }
 
   .q-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -161,7 +176,7 @@
   }
 
   .opt-row, .chunk-row, .bank-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .opt-btn, .chunk-btn, .word-tile { touch-action: none; }
+  .opt-btn, .chunk-btn, .word-tile { touch-action: manipulation; }
   .opt-btn {
     border: 2.5px solid #0f172a; background: #fff; color: #0f172a; border-radius: 10px;
     padding: 6px 16px; font-size: 17px; font-weight: 900; cursor: pointer;
@@ -197,7 +212,7 @@
   .vs-split-pads { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px; }
   .vs-pad {
     border: 2.5px solid #0f172a; border-radius: 10px; padding: 7px 10px;
-    display: flex; flex-direction: column; gap: 5px; position: relative; touch-action: none;
+    display: flex; flex-direction: column; gap: 5px; position: relative; touch-action: manipulation;
   }
   .vs-pad.p1 { background: #eff6ff; border-color: #2563eb; }
   .vs-pad.p2 { background: #fef2f2; border-color: #dc2626; }
@@ -208,7 +223,7 @@
   .vs-btn {
     border: 2px solid #0f172a; background: #fff; color: #0f172a; border-radius: 8px;
     padding: 7px 12px; font-size: 15.5px; font-weight: 900; cursor: pointer;
-    box-shadow: 2px 2px 0 #0f172a; font-family: var(--font-en); touch-action: none;
+    box-shadow: 2px 2px 0 #0f172a; font-family: var(--font-en); touch-action: manipulation;
     flex: 1 1 auto; text-align: center;
   }
   .vs-btn:active { transform: scale(0.96); }
@@ -264,7 +279,7 @@
   .btn-main {
     border: 2px solid #0f172a; border-radius: 8px; padding: 5px 14px;
     font-size: 13.5px; font-weight: 900; cursor: pointer; font-family: inherit;
-    box-shadow: 2px 2px 0 #0f172a; touch-action: none;
+    box-shadow: 2px 2px 0 #0f172a; touch-action: manipulation;
   }
   .btn-cast { background: #fde047; color: #0f172a; }
   .btn-sub { background: #e2e8f0; color: #0f172a; padding: 5px 10px; font-size: 12.5px; }
@@ -297,10 +312,10 @@
   }
   #setup-modal.show { display: flex; }
   .setup-card {
-    max-width: 840px; width: 100%; max-height: 94vh; overflow-y: auto;
+    max-width: 840px; width: 100%; max-height: calc(var(--app-h, 100dvh) - 24px); overflow-y: auto;
     background: var(--paper); border: 3.5px solid #0f172a;
-    border-radius: 18px; box-shadow: 8px 8px 0 #fde047; padding: 16px 20px;
-    display: flex; flex-direction: column; gap: 12px;
+    border-radius: 18px; box-shadow: 8px 8px 0 #fde047; padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 10px;
   }
   .setup-card.vs-theme { box-shadow: 8px 8px 0 #ef4444; }
   .setup-top {
@@ -331,11 +346,49 @@
   .vs-hero-card {
     border: 2px solid #cbd5e1; background: #fff; border-radius: 10px; padding: 6px 4px;
     display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
-    font-size: 11.5px; font-weight: 900; touch-action: none; font-family: inherit;
+    font-size: 11.5px; font-weight: 900; touch-action: manipulation; font-family: inherit;
   }
   .vs-hero-card img { height: 54px; width: auto; object-fit: contain; pointer-events: none; }
   .vs-hero-card.sel-p1 { border-color: #2563eb; background: #dbeafe; box-shadow: 0 0 0 2px #2563eb; }
   .vs-hero-card.sel-p2 { border-color: #dc2626; background: #fee2e2; box-shadow: 0 0 0 2px #dc2626; }
+
+  /* iPad Landscape & Browser-Bar Compact Rules (e.g. 1024x600 - 1260x740 visible Chrome/Safari viewport) */
+  @media (max-width: 1260px) {
+    .top-row { padding: 4px 6px; gap: 4px; }
+    .mode-switch { padding: 2px 4px; gap: 3px; }
+    .mode-tab { padding: 3px 6px; font-size: 10.5px; }
+    .roster-bar { padding: 2px 5px; gap: 3px; }
+    .roster-label { display: none; }
+    .char-chip { padding: 2px 4px 2px 2px; font-size: 10.5px; gap: 2.5px; }
+    .char-chip img { width: 18px; height: 18px; }
+    .cam-bar { padding: 2px 4px; gap: 3px; }
+    .cam-btn { padding: 3px 6px; font-size: 10.5px; }
+    .gauges { gap: 6px; padding: 3px 7px; font-size: 10px; }
+    #left-hp-lbl, #right-hp-lbl { max-width: 74px; }
+    .g-bar { width: 58px; height: 8px; }
+    .star-pill { padding: 2px 7px; font-size: 10.5px; }
+  }
+  @media (max-height: 740px) {
+    .bottom-dock-wrap { padding: 5px 10px max(7px, env(safe-area-inset-bottom)); }
+    .quiz-panel { padding: 7px 12px; gap: 5px; }
+    .q-title { font-size: 15.5px; }
+    .link-sent { font-size: 17.5px; padding: 5px 10px; }
+    .opt-btn { padding: 5px 14px; font-size: 16px; }
+    .chunk-btn { padding: 5px 11px; font-size: 15.5px; }
+    .word-tile { padding: 4px 9px; font-size: 14.5px; }
+    .slot-row { min-height: 34px; padding: 3px 8px; }
+    .vs-pad { padding: 5px 8px; gap: 4px; }
+    .vs-btn { padding: 5px 10px; font-size: 14.5px; }
+    .right-line { font-size: 17px; }
+    .vs-hero-card img { height: 44px; }
+  }
+  /* iPad On-Screen Virtual Keyboard Open (e.g. ~320-460px visible height on WRITE questions) */
+  @media (max-height: 480px) {
+    .app-shell { grid-template-rows: auto minmax(56px, 1fr) minmax(0, auto); }
+    #stage-wrap { min-height: 56px; }
+    .bottom-dock-wrap { max-height: calc(var(--app-h, 100dvh) - 96px); padding: 4px 8px; }
+    .quiz-panel { padding: 5px 10px; gap: 4px; }
+  }
 </style>
 </head>
 <body>
@@ -350,7 +403,7 @@
 
     <div class="manga-panel roster-bar" id="roster-1p-bar" role="group" aria-label="Heroes">
       <span class="roster-label" id="roster-lbl">HERO</span>
-      <div id="hero-chips" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+      <div id="hero-chips" style="display:flex;gap:3px;flex-wrap:nowrap;"></div>
     </div>
 
     <div class="manga-panel cam-bar">
@@ -890,10 +943,30 @@
   scene.background = smogBg.clone();
   scene.fog = new THREE.FogExp2(smogBg.getHex(), 0.03);
 
+  const appShellEl = document.querySelector('.app-shell');
+  let lastVpW = 0, lastVpH = 0, lastVpTop = -1;
+  function readVisibleViewport() {
+    const vv = window.visualViewport;
+    const rawH = Math.min(window.innerHeight || 9999, vv ? vv.height : 9999);
+    const rawW = Math.min(window.innerWidth || 9999, vv ? vv.width : 9999);
+    return {
+      w: Math.max(320, Math.round(rawW === 9999 ? 1024 : rawW)),
+      h: Math.max(240, Math.round(rawH === 9999 ? 640 : rawH)),
+      top: vv ? Math.max(0, Math.round(vv.offsetTop)) : 0
+    };
+  }
+  function syncAppViewportHeight() {
+    const vp = readVisibleViewport();
+    lastVpW = vp.w; lastVpH = vp.h; lastVpTop = vp.top;
+    document.documentElement.style.setProperty('--app-h', vp.h + 'px');
+    if (appShellEl) appShellEl.style.top = vp.top + 'px';
+  }
+  syncAppViewportHeight();
+
   function getStageSize() {
     return {
       w: Math.max(320, stageWrap.clientWidth || window.innerWidth),
-      h: Math.max(240, stageWrap.clientHeight || 420)
+      h: Math.max(56, stageWrap.clientHeight || 280)
     };
   }
   const initSz = getStageSize();
@@ -908,6 +981,7 @@
   stageEl.appendChild(renderer.domElement);
 
   function syncStageViewport() {
+    syncAppViewportHeight();
     const sz = getStageSize();
     fxCanvas.width = sz.w; fxCanvas.height = sz.h;
     camera.aspect = sz.w / sz.h;
@@ -917,6 +991,13 @@
   syncStageViewport();
   if (window.ResizeObserver) new ResizeObserver(syncStageViewport).observe(stageWrap);
   window.addEventListener('resize', syncStageViewport);
+  window.addEventListener('load', syncStageViewport);
+  window.addEventListener('pageshow', syncStageViewport);
+  window.addEventListener('orientationchange', () => setTimeout(syncStageViewport, 120));
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncStageViewport);
+    window.visualViewport.addEventListener('scroll', syncAppViewportHeight);
+  }
 
   scene.add(new THREE.HemisphereLight(0xd1fae5, 0x1e1b4b, 0.9));
   const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.32);
@@ -1572,9 +1653,18 @@
     const split = document.createElement('div');
     split.className = 'vs-split-pads';
 
+    function formatVsFighterBadge(side) {
+      const heroShort = CHAR_BANK.heroes[side > 0 ? p1HeroKey : p2HeroKey].short;
+      const rawLbl = getPlayerLabel(side);
+      const tag = side > 0 ? 'P1' : 'P2';
+      return rawLbl.toLowerCase() === heroShort.toLowerCase()
+        ? `${tag} · ${heroShort}`
+        : `${rawLbl} (${heroShort})`;
+    }
+
     [
-      { side: 1, cls: 'p1', title: `🔵 ${escHtml(getPlayerLabel(1))} (${CHAR_BANK.heroes[p1HeroKey].short})` },
-      { side: -1, cls: 'p2', title: `🔴 ${escHtml(getPlayerLabel(-1))} (${CHAR_BANK.heroes[p2HeroKey].short})` }
+      { side: 1, cls: 'p1', title: `🔵 ${escHtml(formatVsFighterBadge(1))}` },
+      { side: -1, cls: 'p2', title: `🔴 ${escHtml(formatVsFighterBadge(-1))}` }
     ].forEach(cfg => {
       const pad = document.createElement('div');
       pad.className = 'vs-pad ' + cfg.cls;
@@ -1690,9 +1780,12 @@
       if (leftHp <= 0) { isKO = true; p2Wins++; }
     }
     syncGauges();
+    const p1HeroShort = CHAR_BANK.heroes[p1HeroKey].short;
+    const p2HeroShort = CHAR_BANK.heroes[p2HeroKey].short;
+    const p1Raw = getPlayerLabel(1), p2Raw = getPlayerLabel(-1);
     const winnerName = winnerSide > 0
-      ? `🔵 ${getPlayerLabel(1)} (${CHAR_BANK.heroes[p1HeroKey].short})`
-      : `🔴 ${getPlayerLabel(-1)} (${CHAR_BANK.heroes[p2HeroKey].short})`;
+      ? `🔵 ${p1Raw.toLowerCase() === p1HeroShort.toLowerCase() ? 'P1 · ' + p1HeroShort : p1Raw + ' (' + p1HeroShort + ')'}`
+      : `🔴 ${p2Raw.toLowerCase() === p2HeroShort.toLowerCase() ? 'P2 · ' + p2HeroShort : p2Raw + ' (' + p2HeroShort + ')'}`;
     launchAttackSequence(winnerSide, dmg, isKO, () => {
       showColourCodedDigest(q, isKO ? `🏆 ${winnerName} WINS! (-${dmg} HP)` : `⚡ ${winnerName} HIT! (-${dmg} HP)`, isKO);
     });
@@ -1704,13 +1797,16 @@
     const qType = q.type || 'link';
 
     if (qType === 'link' || qType === 'hunt') {
+      elActions.style.display = 'none';
       elLeftBtns.style.display = 'none';
     } else if (qType === 'write') {
+      elActions.style.display = 'flex';
       elLeftBtns.style.display = 'flex';
       btnUndo.style.display = 'none';
       btnClear.style.display = 'inline-block';
       btnCast.textContent = '✨ CAST';
     } else {
+      elActions.style.display = 'flex';
       elLeftBtns.style.display = 'flex';
       btnUndo.style.display = 'inline-block';
       btnClear.style.display = 'inline-block';
@@ -2722,6 +2818,10 @@
       }
     }
 
+    const curVp = readVisibleViewport();
+    if (curVp.w !== lastVpW || curVp.h !== lastVpH || curVp.top !== lastVpTop) {
+      syncStageViewport();
+    }
     renderer.render(scene, camera);
     updateArenaNameplates();
   }
