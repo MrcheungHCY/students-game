@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#3b6bff">
+  <title>VOCAB POP! — Unit 4: Save the Earth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="lv0">
+  <div id="paper" aria-hidden="true"></div>
+  <div id="rays-fallback" aria-hidden="true"></div>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <canvas id="fx-back" aria-hidden="true"></canvas>
+
+  <div id="ipad-shell">
+    <main id="app">
+      <!-- Title Screen (16:9 Landscape Split) -->
+      <section id="screen-title" class="screen is-active" aria-labelledby="logo">
+        <button type="button" class="icon-btn settings-btn" id="open-settings" aria-label="Settings" aria-haspopup="dialog">
+          <svg viewBox="-16 -16 32 32" aria-hidden="true">
+            <circle r="10.6" fill="none" stroke="#1b1d4d" stroke-width="9" stroke-dasharray="4.2 4.12"/>
+            <circle r="10.6" fill="#ffd23f" stroke="#1b1d4d" stroke-width="2.4"/>
+            <circle r="4.4" fill="#fff" stroke="#1b1d4d" stroke-width="2.4"/>
+          </svg>
+        </button>
+
+        <div class="title-left">
+          <div class="unit-pill">P.6 Unit 4 · Save the Earth</div>
+
+          <h1 id="logo" class="logo" aria-label="VOCAB POP!">
+            <svg class="logo-burst" viewBox="-100 -100 200 200" aria-hidden="true">
+              <path id="logo-burst-path" fill="#ffd23f" stroke="#1b1d4d" stroke-width="5" stroke-linejoin="round"/>
+              <path id="logo-burst-inner" fill="#ff7ab6" stroke="#1b1d4d" stroke-width="4" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-top" aria-hidden="true">
+              <i data-c="V">V</i><i data-c="O">O</i><i data-c="C">C</i><i data-c="A">A</i><i data-c="B">B</i>
+            </span>
+            <span class="logo-ribbon" aria-hidden="true">
+              <svg class="ribbon-bg" viewBox="0 0 300 70" preserveAspectRatio="none">
+                <path d="M4 22 L34 16 L28 36 L40 58 L6 62 L18 42Z" fill="#2a4fd6" stroke="#1b1d4d" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M296 22 L266 16 L272 36 L260 58 L294 62 L282 42Z" fill="#2a4fd6" stroke="#1b1d4d" stroke-width="4" stroke-linejoin="round"/>
+                <path d="M30 10 Q150 -4 270 10 L270 56 Q150 42 30 56Z" fill="#3b6bff" stroke="#1b1d4d" stroke-width="4.5" stroke-linejoin="round"/>
+                <path d="M42 18 Q150 6 258 18" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".7"/>
+              </svg>
+              <i>P</i><i>O</i><i>P</i><i>!</i>
+            </span>
+            <span class="logo-bits" aria-hidden="true">
+              <b style="--x:-48%;--y:6%;--r:-18deg;--c:#3fdcb0">★</b>
+              <b style="--x:47%;--y:2%;--r:14deg;--c:#a77bff">✦</b>
+              <b style="--x:-38%;--y:102%;--r:10deg;--c:#ff4f6d">♥</b>
+              <b style="--x:40%;--y:100%;--r:-12deg;--c:#ffd23f">!</b>
+            </span>
+          </h1>
+
+          <div class="title-stage" id="title-stage" aria-hidden="true">
+            <div class="stage-meadow"></div>
+          </div>
+
+          <div class="buddy-picker" id="buddy-picker" role="radiogroup" aria-label="Choose Character">
+            <button type="button" class="buddy-btn" role="radio" data-species="bunny" aria-checked="true">
+              <span class="thumb" aria-hidden="true"></span><span>Usagi</span>
+            </button>
+            <button type="button" class="buddy-btn" role="radio" data-species="chii" aria-checked="false">
+              <span class="thumb" aria-hidden="true"></span><span>Chiikawa</span>
+            </button>
+            <button type="button" class="buddy-btn" role="radio" data-species="hachi" aria-checked="false">
+              <span class="thumb" aria-hidden="true"></span><span>Hachiware</span>
+            </button>
+            <button type="button" class="buddy-btn" role="radio" data-species="momonga" aria-checked="false">
+              <span class="thumb" aria-hidden="true"></span><span>Momonga</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="title-right">
+          <div class="menu-panel">
+            <div class="modes">
+              <button type="button" id="start-key" class="big-btn">
+                UNIT 4 KEY WORDS
+                <small>15 Core &amp; Extended Words</small>
+              </button>
+              <div class="mode-grid">
+                <button type="button" id="start-reading" class="sub-btn alt-blue">
+                  Reading Vocab
+                  <small>17 Passage Words</small>
+                </button>
+                <button type="button" id="start-mix" class="sub-btn alt-mint">
+                  Full Unit 4 Mix
+                  <small>All 32 Words</small>
+                </button>
+              </div>
+              <button type="button" id="start-review" class="sub-btn review-btn" hidden>
+                Review Missed Words <b id="review-count">0</b>
+              </button>
+            </div>
+
+            <div class="best-strip">
+              <span>BEST SCORE <b id="best-score">—</b></span>
+              <span>TOP HYPE <b id="best-hype">—</b></span>
+            </div>
+
+            <p class="hint">Tap the matching word on your iPad (or press keys 1 – 4)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Play Screen (16:9 Widescreen Split Arena) -->
+      <section id="screen-play" class="screen" aria-label="Play Screen">
+        <header class="hud">
+          <button type="button" class="icon-btn" id="home-btn" aria-label="Main Menu" title="Main Menu">⌂</button>
+          <div class="pips" id="pips" aria-hidden="true"></div>
+          <div class="tally">
+            <span>CORRECT <b id="ok">0</b><small id="ok-total">/15</small></span>
+            <span class="ng">ALMOST <b id="ng">0</b></span>
+          </div>
+          <div class="clock" aria-live="off"><span id="clock-label">GOAL 2:30</span><b id="clock">0:00</b></div>
+          <div class="dopa" id="dopa-box"><small>HYPE</small><b id="dopa">0</b></div>
+          <button type="button" class="icon-btn" id="voice-btn" aria-label="Toggle Word Voice" aria-pressed="false" title="Toggle Spoken Word">
+            <svg viewBox="-14 -14 28 28" aria-hidden="true">
+              <path class="spk-cone" d="M-9 -4 L-4 -4 L2 -9 L2 9 L-4 4 L-9 4 Z" fill="#ffd23f" stroke="#1b1d4d" stroke-width="2.3" stroke-linejoin="round"/>
+              <path d="M5.5 -4.5 Q9 0 5.5 4.5 M8.5 -7.5 Q13.5 0 8.5 7.5" fill="none" stroke="#1b1d4d" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="mute" aria-label="Mute Audio" aria-pressed="false" title="Mute Audio">♪</button>
+        </header>
+
+        <div class="play-arena">
+          <div class="stage" id="stage" aria-hidden="true">
+            <svg class="bunting" viewBox="0 0 400 44" preserveAspectRatio="none">
+              <path d="M0 6 Q200 38 400 6" fill="none" stroke="#1b1d4d" stroke-width="2.8"/>
+              <g id="flags"></g>
+            </svg>
+            <div class="spot spot-l"></div>
+            <div class="spot spot-r"></div>
+            <div class="combo" id="combo-box" aria-hidden="true">
+              <b id="combo">0</b><small>COMBO</small>
+              <span class="combo-mult" id="combo-mult"></span>
+              <i class="combo-track"><i id="combo-bar"></i></i>
+            </div>
+            <div class="stage-pedestal"></div>
+          </div>
+
+          <div class="quiz-col">
+            <section class="card" id="card" aria-labelledby="qtitle">
+              <div class="marquee" aria-hidden="true"></div>
+              <div class="card-top">
+                <div class="card-badges">
+                  <span class="chip" id="qtitle">KEY WORDS</span>
+                  <span class="pos-pill" id="qpos">noun phrase</span>
+                </div>
+                <div class="q-right">
+                  <button type="button" class="speak-btn" id="speak-def" title="Read definition aloud">
+                    <svg viewBox="-14 -14 28 28" aria-hidden="true">
+                      <path d="M-9 -4 L-4 -4 L2 -9 L2 9 L-4 4 L-9 4 Z" fill="#ffd23f" stroke="#1b1d4d" stroke-width="2.4" stroke-linejoin="round"/>
+                      <path d="M6 -5 Q10 0 6 5" fill="none" stroke="#1b1d4d" stroke-width="2.4" stroke-linecap="round"/>
+                    </svg>
+                    <span>Read</span>
+                  </button>
+                  <span class="qno" id="qno">Q1</span>
+                </div>
+              </div>
+
+              <div class="def-wrap">
+                <p class="def-text" id="def-text"></p>
+                <div class="answer-slot empty" id="answer-slot" aria-live="polite"></div>
+              </div>
+
+              <p class="step-label" id="step-label" aria-live="polite">&nbsp;</p>
+              <div class="stamp" id="stamp" aria-hidden="true"></div>
+              <div class="reach-tag" id="reach-tag" aria-hidden="true">FINAL ONE!</div>
+            </section>
+
+            <div class="vocab-pad" id="pad" role="group" aria-label="Word Choices">
+              <button type="button" class="opt-btn" data-idx="0"><span class="opt-key">1</span><span class="opt-word"></span></button>
+              <button type="button" class="opt-btn" data-idx="1"><span class="opt-key">2</span><span class="opt-word"></span></button>
+              <button type="button" class="opt-btn" data-idx="2"><span class="opt-key">3</span><span class="opt-word"></span></button>
+              <button type="button" class="opt-btn" data-idx="3"><span class="opt-key">4</span><span class="opt-word"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stage Clear Result (16:9 Split) -->
+      <section id="screen-result" class="screen" aria-labelledby="result-title">
+        <div class="result-stage" id="result-stage" aria-hidden="true">
+          <div class="stage-meadow"></div>
+        </div>
+        <div class="result-card">
+          <p class="chip" id="result-title">STAGE CLEAR!</p>
+          <p class="score"><b id="r-score">100</b><span>PTS</span></p>
+          <dl class="stats">
+            <div><dt>Correct</dt><dd id="r-ok">15 / 15</dd></div>
+            <div><dt>Almost</dt><dd id="r-ng">0</dd></div>
+            <div><dt>First-Try</dt><dd id="r-rate">100%</dd></div>
+            <div><dt>Time</dt><dd id="r-time">1:10</dd></div>
+          </dl>
+          <p class="dopa-final"><small>TOTAL HYPE</small><b id="r-dopa">0</b></p>
+          <p class="unlock" id="r-unlock"></p>
+          <div class="actions">
+            <button type="button" id="go-extra" class="big-btn">EXTRA STAGE <small>90-Second Time Attack</small></button>
+            <div class="actions-row">
+              <button type="button" id="go-review" class="sub-btn review-btn" hidden>Review Missed Words</button>
+              <button type="button" id="go-again" class="sub-btn alt-blue">Play Again</button>
+              <button type="button" id="go-title" class="sub-btn">Main Menu</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Extra Stage Final Result -->
+      <section id="screen-final" class="screen" aria-labelledby="final-title">
+        <div class="result-stage" id="final-stage" aria-hidden="true">
+          <div class="stage-meadow"></div>
+        </div>
+        <div class="result-card">
+          <p class="chip" id="final-title">EXTRA STAGE COMPLETE!</p>
+          <p class="score"><b id="f-score">100</b><span>PTS</span></p>
+          <p class="breakdown" id="f-break">Base 100 + Extra 0</p>
+          <dl class="stats">
+            <div><dt>Extra Cleared</dt><dd id="f-ok">0 words</dd></div>
+            <div><dt>Extra Almost</dt><dd id="f-ng">0</dd></div>
+            <div><dt>Max Combo</dt><dd id="f-combo">0x</dd></div>
+            <div><dt>Base Time</dt><dd id="f-time">0:00</dd></div>
+          </dl>
+          <p class="dopa-final"><small>TOTAL HYPE</small><b id="f-dopa">0</b></p>
+          <div class="actions">
+            <button type="button" id="f-title" class="big-btn">Main Menu</button>
+            <div class="actions-row">
+              <button type="button" id="f-review" class="sub-btn review-btn" hidden>Review Missed Words</button>
+              <button type="button" id="f-again" class="sub-btn alt-blue">Play Again</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal-card">
+      <h2 id="settings-title" class="chip">SETTINGS</h2>
+      <div class="set-row">
+        <span class="set-label">Questions per Round</span>
+        <div class="pick" role="radiogroup" aria-label="Question Count">
+          <button type="button" role="radio" data-count="10" aria-checked="false">10<small>Qs</small></button>
+          <button type="button" role="radio" data-count="15" aria-checked="true">15<small>Qs</small></button>
+          <button type="button" role="radio" data-count="25" aria-checked="false">25<small>Qs</small></button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-label">Sound &amp; Spoken Voice</span>
+        <div class="set-inline">
+          <button type="button" class="toggle" id="toggle-sound">♪ Music <b>ON</b></button>
+          <button type="button" class="toggle" id="toggle-voice">🔊 Voice <b>ON</b></button>
+          <input type="range" class="slider" id="volume" min="0" max="100" step="1" value="85" aria-label="Volume">
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-label">Motion &amp; Pop-Up Effects <b id="motion-val">100%</b></span>
+        <input type="range" class="slider" id="motion" min="0" max="100" step="1" value="100" aria-label="Motion Intensity">
+        <p class="set-note">Set to 0% to pause screen shake, flashing rays, and pop-up stickers.</p>
+      </div>
+      <div class="set-row">
+        <span class="set-label">Auto-Play Preview</span>
+        <button type="button" class="sub-btn alt-mint" id="demo-play">▶ Watch Auto-Demo Show</button>
+        <p class="set-note">Click anywhere or press any key to exit demo.</p>
+      </div>
+      <div class="set-row">
+        <span class="set-label">Saved Records</span>
+        <button type="button" class="sub-btn" id="reset-data">Reset Best Score &amp; Review List</button>
+      </div>
+      <button type="button" class="big-btn" id="close-settings">DONE</button>
+    </div>
+  </div>
+
+  <svg id="actors" aria-hidden="true"><g id="actors-back"></g><g id="actors-front"></g></svg>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="popups" aria-hidden="true"></div>
+  <div id="cutins" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/vocab-bank.js"></script>
+  <script src="js/dopa-audio.js"></script>
+  <script src="js/chiikawa-sprites.js"></script>
+  <script src="js/mascots.js"></script>
+  <script src="js/dopa-fx-bg.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
