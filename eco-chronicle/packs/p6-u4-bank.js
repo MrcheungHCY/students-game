@@ -1,0 +1,421 @@
+window.HCY_P6_U4_BANK = [
+  {
+    id: 'q01', type: 'link',
+    tag: 'LINK · 揀連接詞 (unless vs if)',
+    en: 'Choose the right connector to complete the warning:',
+    zh: '揀選正確連接詞完成警告句：',
+    sent: 'The fish will get sick ___ we stop pouring dirty water into the river.',
+    options: ['if', 'unless', 'so that'],
+    answerStr: 'unless',
+    whyMap: {
+      'if': "With 'if', fish get sick WHEN we stop pouring dirty water — opposite meaning!（用 if 變咗停手唔倒污水魚反而會病，意思完全相反！）",
+      'so that': "'so that' shows a goal/purpose. Making fish sick is nobody's purpose!（so that 係講目的，冇人想令魚生病！）"
+    },
+    frame: 'Result + unless (= if not) + positive present verb',
+    colorModel: 'The fish will get sick {u:unless} {j:we} {b:stop} pouring dirty water into the river.',
+    wrongModel: 'The fish will get sick {x:if} we stop pouring dirty water into the river.',
+    explainEn: "unless = if not: If we do NOT stop, the fish will get sick.",
+    explainZh: 'unless 等於 if … not（除非我哋停手，否則魚會生病）。'
+  },
+  {
+    id: 'q02', type: 'link',
+    tag: 'LINK · 目的子句 (so that vs because)',
+    en: 'Choose the right connector (watch out for the reason vs purpose trap!):',
+    zh: '揀選正確連接詞（小心分清「原因」定「目的」）：',
+    sent: 'We bring reusable lunch boxes ___ we can reduce plastic waste.',
+    options: ['unless', 'so that', 'because'],
+    answerStr: 'so that',
+    whyMap: {
+      'unless': "'unless' means 'if not' — this sentence states our goal, not a negative condition!（unless 係「除非」，呢句係講帶飯盒嘅目標！）",
+      'because': "'because' gives an already-true reason. 'we can reduce plastic waste' is our intended GOAL → use 'so that'!（because 講已知原因；配 can reduce 表達「為咗減少廢物」呢個目的要用 so that！）"
+    },
+    frame: 'Action + so that + subject (we) + can + base verb',
+    colorModel: 'We bring reusable lunch boxes {s:so that} {j:we} {m:can} {b:reduce} plastic waste.',
+    wrongModel: 'We bring reusable lunch boxes {x:because} we can reduce plastic waste.',
+    explainEn: "Use 'so that + subject + can' to express the intended purpose of an action.",
+    explainZh: '行動 + so that + 主語 we + can + 原形動詞，清楚表達行動目的。'
+  },
+  {
+    id: 'q03', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (Double-Negative Trap)',
+    en: 'Tap the ONE wrong part in this sentence:',
+    zh: '撳出呢句入面「犯咗雙重否定陷阱」嗰一格：',
+    chunks: ['Unless', 'we', 'do not pick up', 'the litter,', 'the beach will stay dirty.'],
+    wrongIdx: 2,
+    frame: 'Unless + subject + POSITIVE verb … , result',
+    colorModel: '{u:Unless} {j:we} {b:pick up} the litter{c:,} the beach will stay dirty.',
+    wrongModel: 'Unless we {x:do not pick up} the litter, the beach will stay dirty.',
+    trap: '再數吓有幾多個 not！Unless 本身已經等於 if not 㗎喇！',
+    explainEn: "'Unless' already means 'if not'. Never add 'do not' inside the unless-clause!",
+    explainZh: 'Unless 已經包咗 not 嘅意思，子句入面一定要用肯定動詞 pick up！'
+  },
+  {
+    id: 'q04', type: 'build',
+    tag: 'BUILD · 砌句 (so that 目的)',
+    en: 'Build a sentence to show WHY we switch off the air-conditioner:',
+    zh: '用 so that 砌出關冷氣機嘅「目的」（有一張陷阱卡）：',
+    ans: ['We switch off the air-conditioner', 'so that', 'we', 'can', 'save energy.'],
+    tiles: [
+      { t: 'save energy.', c: '' },
+      { t: 'so that', c: 'tok-sothat' },
+      { t: 'We switch off the air-conditioner', c: '' },
+      { t: 'because', c: 'tok-trap' },
+      { t: 'we', c: '' },
+      { t: 'can', c: '' }
+    ],
+    frame: 'Action + so that + subject (we) + can + save energy.',
+    colorModel: 'We switch off the air-conditioner {s:so that} {j:we} {m:can} {b:save} energy.',
+    wrongModel: 'We switch off the air-conditioner {x:so that can save} / {x:because} we can save energy.',
+    trap: '記住：講目的用 so that，而且後面一定要先擺主語 we 先至到 can！',
+    explainEn: 'Action + so that + we (subject) + can + save (base verb).',
+    explainZh: 'so that 後面必須跟齊「主語 we + 情態動詞 can + 原形動詞 save」。'
+  },
+  {
+    id: 'q05', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (Missing Subject after so that)',
+    en: 'Grammar Detective! One chunk is missing a key word. Tap it!',
+    zh: '語法偵探！搵出漏咗重要字詞嗰一格：',
+    chunks: ['We sort glass bottles', 'so that', 'can recycle', 'them easily.'],
+    wrongIdx: 2,
+    frame: 'Action + so that + SUBJECT (we / people) + can + base verb',
+    colorModel: 'We sort glass bottles {s:so that} {j:we} {m:can} {b:recycle} them easily.',
+    wrongModel: 'We sort glass bottles so that {x:can recycle} them easily. (Missing subject!)',
+    trap: '望真啲 so that 後面：邊個 can recycle？漏咗主語呀！',
+    explainEn: "Never jump straight from 'so that' to 'can'! Always put a subject ('we') in between.",
+    explainZh: 'so that 係連接詞，後面一定要有主語（we），唔可以直接跳去 can recycle！'
+  },
+  {
+    id: 'q06', type: 'link',
+    tag: 'LINK · 條件句對比 (if + negative)',
+    en: 'Choose the right word to match the negative condition:',
+    zh: '配合後面嘅 is not clean，應該揀邊個連接詞？',
+    sent: 'Freshwater turtles cannot survive in this pond ___ the water is not clean.',
+    options: ['unless', 'if', 'so that'],
+    answerStr: 'if',
+    whyMap: {
+      'unless': "Look closely! The clause already has 'is NOT clean'. 'unless ... is not' creates a double negative!（後面已經有 is not clean，再配 unless 就會變成負負得正！）",
+      'so that': "'so that' expresses a purpose, not the condition under which turtles cannot survive.（呢句講生存條件，唔係目的！）"
+    },
+    frame: 'Result + if + negative condition (is not clean)',
+    colorModel: 'Freshwater turtles cannot survive in this pond {i:if} {j:the water} {d:is not} clean.',
+    wrongModel: 'Freshwater turtles cannot survive in this pond {x:unless} the water is not clean.',
+    explainEn: "Because 'is not clean' already contains 'not', we pair it with 'if' (= unless the water IS clean).",
+    explainZh: '因為子句已經有 not（is not clean），所以配 if，意思等同 unless the water is clean。'
+  },
+  {
+    id: 'q07', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (does not + Base Verb)',
+    en: 'Tap the ONE wrong part in this singular If-sentence:',
+    zh: '搵出呢句單數主語 If 條件句入面「動詞形態錯咗」嗰格：',
+    chunks: ['If the driver', 'does not turns off', 'the engine,', 'smoke will pollute the street.'],
+    wrongIdx: 1,
+    frame: 'If + singular subject + does not + BASE verb (turn) , result',
+    colorModel: '{i:If} {j:the driver} {d:does not} {b:turn} off the engine{c:,} smoke will pollute the street.',
+    wrongModel: 'If the driver does not {x:turns} off the engine, smoke will pollute the street.',
+    trap: '望實 does not 後面嗰個動詞字尾，仲使唔使加 s？',
+    explainEn: "After 'does not', always restore the verb to its base form: 'turn' (no -s)!",
+    explainZh: '助動詞 does 已經顯示咗單數，後面動詞必須還原做原形 turn（唔加 s）！'
+  },
+  {
+    id: 'q08', type: 'build',
+    tag: 'BUILD · 砌句 (Unless 放句首 + 逗號)',
+    en: 'Build an UNLESS warning starting with Unless (remember the comma!):',
+    zh: '用 Unless 開頭砌出警告句（小心揀啱動詞同逗號！）：',
+    ans: ['Unless', 'people', 'protect', 'the forest', ',', 'wild animals will lose their homes.'],
+    tiles: [
+      { t: 'wild animals will lose their homes.', c: '' },
+      { t: 'protect', c: '' },
+      { t: 'Unless', c: 'tok-unless' },
+      { t: 'do not protect', c: 'tok-trap' },
+      { t: ',', c: 'tok-unless' },
+      { t: 'people', c: '' },
+      { t: 'the forest', c: '' }
+    ],
+    frame: 'Unless + people + protect + the forest , result',
+    colorModel: '{u:Unless} {j:people} {b:protect} the forest{c:,} wild animals will lose their homes.',
+    wrongModel: 'Unless people {x:do not protect} the forest {x:(no comma)} wild animals will lose their homes.',
+    trap: '記住兩點：(1) Unless 後面唔加 do not；(2) Unless 放句首時，主句前要加逗號 ( , )！',
+    explainEn: "'Unless' at the start requires positive verb 'protect' AND a comma before the main clause.",
+    explainZh: 'Unless 放句首時，配肯定動詞 protect，並喺後半句結果前加上逗號。'
+  },
+  {
+    id: 'q09', type: 'link',
+    tag: 'LINK · 否定目的 (so that + will not)',
+    en: 'Choose the right connector for avoiding waste:',
+    zh: '表達「帶水樽以免要買膠樽水」嘅目的，揀邊個？',
+    sent: 'Ken carries a water bottle every day ___ he will not need to buy plastic bottles.',
+    options: ['if', 'unless', 'so that'],
+    answerStr: 'so that',
+    whyMap: {
+      'if': "Carrying a bottle is Ken's action; 'will not need plastic bottles' is his intended goal, not an 'if' condition!（帶水樽係行動，唔使買膠樽係「目的」，唔係條件！）",
+      'unless': "'unless' means 'if not', which breaks the meaning here.（放 unless 落去意思唔通！）"
+    },
+    frame: 'Action + so that + subject (he) + will not + base verb',
+    colorModel: 'Ken carries a water bottle every day {s:so that} {j:he} {m:will not} {b:need} to buy plastic bottles.',
+    wrongModel: 'Ken carries a water bottle every day {x:if} / {x:unless} he will not need to buy plastic bottles.',
+    explainEn: "'so that' can pair with 'will not / cannot' to show a negative purpose (preventing waste).",
+    explainZh: 'so that 後面配 will not，表達「為咗唔使／以免……」。'
+  },
+  {
+    id: 'q10', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (Future will inside If-clause)',
+    en: 'Exam Classic! Tap the ONE wrong part in this conditional sentence:',
+    zh: '考試常客！搵出呢句條件句入面「時態用錯咗」嗰格：',
+    chunks: ['If', 'we will plant', 'more trees,', 'the air will become fresher.'],
+    wrongIdx: 1,
+    frame: 'If + Simple Present (we plant) , Subject + will + base verb',
+    colorModel: '{i:If} {j:we} {b:plant} more trees{c:,} the air {m:will} become fresher.',
+    wrongModel: 'If we {x:will plant} more trees, the air will become fresher.',
+    trap: '口訣：If 同 Unless 嘅條件子句入面，用一般現在式代替未來式（唔加 will）！',
+    explainEn: "In an 'If' or 'Unless' condition clause, use Simple Present ('plant'), NEVER 'will plant'!",
+    explainZh: 'If／Unless 條件子句入面一律用一般現在式（plant），只有後半句結果先用 will！'
+  },
+  {
+    id: 'q11', type: 'link',
+    tag: 'LINK · 條件邏輯 (Positive vs Negative Result)',
+    en: 'Read the meaning carefully! Choose the right connector:',
+    zh: '睇清楚前後因果關係，揀最合適嘅連接詞：',
+    sent: '___ we recycle paper and metal, landfills will fill up very quickly.',
+    options: ['If', 'Unless', 'So that'],
+    answerStr: 'Unless',
+    whyMap: {
+      'If': "'If we recycle..., landfills will fill up quickly'? Recycling HELPS reduce landfill waste — opposite meaning!（如果我哋回收，堆填區反而更快滿？意思掉轉咗！）",
+      'So that': "'So that' cannot introduce a condition like this before 'landfills will fill up'.（呢度講條件「除非我哋回收，否則堆填區會好快爆滿」！）"
+    },
+    frame: 'Unless + positive eco-action , negative warning result',
+    colorModel: '{u:Unless} {j:we} {b:recycle} paper and metal{c:,} landfills {m:will} fill up very quickly.',
+    wrongModel: '{x:If} we recycle paper and metal, landfills will fill up very quickly.',
+    explainEn: "Unless we recycle (= If we do NOT recycle), landfills will fill up quickly.",
+    explainZh: '「除非我哋回收，否則堆填區會好快爆滿」→ 正面環保行動配負面後果，用 Unless！'
+  },
+  {
+    id: 'q12', type: 'build',
+    tag: 'BUILD · 砌句 (If + singular does not)',
+    en: 'Build an IF warning with singular subject "the factory":',
+    zh: '用 If 砌出單數主語 the factory 嘅條件句（小心陷阱卡！）：',
+    ans: ['If', 'the factory', 'does not', 'treat', 'its waste,', 'the river will turn black.'],
+    tiles: [
+      { t: 'the river will turn black.', c: '' },
+      { t: 'does not', c: 'tok-if' },
+      { t: 'do not', c: 'tok-trap' },
+      { t: 'treats', c: 'tok-trap' },
+      { t: 'If', c: 'tok-if' },
+      { t: 'the factory', c: '' },
+      { t: 'treat', c: '' },
+      { t: 'its waste,', c: '' }
+    ],
+    frame: 'If + the factory (singular) + does not + treat (base verb) … , result',
+    colorModel: '{i:If} {j:the factory} {d:does not} {b:treat} its waste{c:,} the river will turn black.',
+    wrongModel: 'If the factory {x:do not} {x:treats} its waste, the river will turn black.',
+    trap: 'the factory 係單數（it），要用 does not + 原形動詞 treat（唔加 s）！',
+    explainEn: "Singular 'the factory' takes 'does not' + base verb 'treat'.",
+    explainZh: 'the factory 屬於第三人稱單數，配 does not + 原形動詞 treat。'
+  },
+  {
+    id: 'q13', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (so that + want to Trap)',
+    en: 'Tap the ONE wrong phrase in this joined sentence:',
+    zh: '兩句合併時最常見嘅錯誤！撳出「錯嗰一格」：',
+    chunks: ['We plant more trees', 'so that', 'birds want to have', 'safe homes.'],
+    wrongIdx: 2,
+    frame: 'Action + so that + subject (birds) + can / will + base verb',
+    colorModel: 'We plant more trees {s:so that} {j:birds} {m:can} {b:have} safe homes.',
+    wrongModel: 'We plant more trees so that {x:birds want to have} safe homes.',
+    trap: '合併做 so that 目的句時，唔會保留 want to，應該轉做情態動詞 can / will！',
+    explainEn: "Drop 'want to'! 'so that' already expresses purpose — use 'birds can have'.",
+    explainZh: 'so that 本身已經代表「為咗想令……」，所以要將 want to 改做 can！'
+  },
+  {
+    id: 'q14', type: 'link',
+    tag: 'LINK · 原因 vs 目的 (already happened vs intended goal)',
+    en: 'Careful! Is this a PURPOSE or an ALREADY-TRUE REASON?',
+    zh: '睇真啲！呢句講緊「目的」定係「已經發生咗嘅原因」？',
+    sent: 'Many sea turtles got trapped ___ people threw plastic nets into the ocean.',
+    options: ['so that', 'because', 'unless'],
+    answerStr: 'because',
+    whyMap: {
+      'so that': "Trap caught! Nobody threw nets WITH THE GOAL of trapping turtles, and there is no 'can/will' — this is a past cause ('because')!（呢個係海龜被困嘅「過去原因」，唔係目的，千祈唔好亂套 so that！）",
+      'unless': "'unless' is for conditions, not a past cause-and-effect fact.（過去已發生嘅因果事實，要用 because！）"
+    },
+    frame: 'Past Effect + because + Past Cause (vs Action + so that + can/will + Goal)',
+    colorModel: 'Many sea turtles got trapped {i:because} {j:people} {b:threw} plastic nets into the ocean.',
+    wrongModel: 'Many sea turtles got trapped {x:so that} people threw plastic nets into the ocean.',
+    explainEn: "Great thinking! Past facts explaining WHY something happened use 'because', NOT 'so that'.",
+    explainZh: '醒目！解釋過去已經發生嘅原因用 because；為咗達成目標（配 can/will）先用 so that！'
+  },
+  {
+    id: 'q15', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (Singular Subject inside Unless)',
+    en: 'Check subject-verb agreement! Tap the ONE wrong part:',
+    zh: '檢查主語單複數配搭！搵出「錯嗰一格」：',
+    chunks: ['Unless', 'everyone help', 'to save energy,', 'climate change will worsen.'],
+    wrongIdx: 1,
+    frame: 'Unless + everyone / everybody (singular!) + helps … , result',
+    colorModel: '{u:Unless} {j:everyone} {b:helps} to save energy{c:,} climate change will worsen.',
+    wrongModel: 'Unless {x:everyone help} to save energy, climate change will worsen.',
+    trap: '小心！everyone / everybody 喺英文文法入面永遠當「單數第三人稱」！',
+    explainEn: "'everyone' is grammatically singular, so the present verb needs '-s': 'everyone helps'!",
+    explainZh: 'everyone 視為單數主語，後面一般現在式動詞要加 s（everyone helps）！'
+  },
+  {
+    id: 'q16', type: 'build',
+    tag: 'BUILD · 砌句 (Unless 放句中唔加逗號)',
+    en: 'Build the sentence with UNLESS in the middle:',
+    zh: '將 unless 擺喺句中砌出完整句子：',
+    ans: ['Air pollution will get worse', 'unless', 'people take', 'public transport more often.'],
+    tiles: [
+      { t: 'public transport more often.', c: '' },
+      { t: 'unless', c: 'tok-unless' },
+      { t: 'people do not take', c: 'tok-trap' },
+      { t: 'Air pollution will get worse', c: '' },
+      { t: 'people take', c: '' },
+      { t: 'so that', c: 'tok-trap' }
+    ],
+    frame: 'Main result + unless + positive present clause (no comma needed)',
+    colorModel: 'Air pollution will get worse {u:unless} {j:people} {b:take} public transport more often.',
+    wrongModel: 'Air pollution will get worse unless {x:people do not take} public transport more often.',
+    trap: '記住：unless 放句中唔使加逗號，而且後面一樣用肯定式 people take！',
+    explainEn: "When 'unless' is in the middle, no comma is needed and the verb stays positive ('take').",
+    explainZh: 'unless 擺句中時中間唔使落逗號，後面維持肯定動詞 take。'
+  },
+  {
+    id: 'q17', type: 'link',
+    tag: 'LINK · 正向條件 (If + positive action)',
+    en: 'Choose the right connector for this positive prediction:',
+    zh: '正面行動配正面結果，應該用邊個連接詞？',
+    sent: '___ we turn off the tap while brushing our teeth, we will save litres of water every day.',
+    options: ['If', 'Unless', 'So that'],
+    answerStr: 'If',
+    whyMap: {
+      'Unless': "'Unless we turn off the tap, we WILL save water'? No! If we DON'T turn it off, we waste water!（如果用 Unless 就變咗「唔關水龍頭反而慳到水」，邏輯錯咗！）",
+      'So that': "'So that' introduces a purpose clause (so that we can...), not the condition before 'we will save...'.（呢度係「如果……就會……」嘅條件句！）"
+    },
+    frame: 'If + positive eco-action , positive result (will save)',
+    colorModel: '{i:If} {j:we} {b:turn off} the tap while brushing our teeth{c:,} we {m:will} save litres of water every day.',
+    wrongModel: '{x:Unless} we turn off the tap while brushing our teeth, we will save litres of water.',
+    explainEn: "Positive condition → positive result: 'If we turn off..., we will save...'",
+    explainZh: '正面條件推導正面結果（「如果刷牙時關水龍頭，就會慳好多水」），用 If！'
+  },
+  {
+    id: 'q18', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (so vs so that)',
+    en: 'Tap the ONE wrong part in this purpose sentence:',
+    zh: '搵出呢句目的句入面「連接詞寫少咗字 / 錯配」嗰格：',
+    chunks: ['We use both sides of the paper', 'so that to', 'save more trees.'],
+    wrongIdx: 1,
+    frame: 'Action + so that + subject (we) + can + save more trees.',
+    colorModel: 'We use both sides of the paper {s:so that} {j:we} {m:can} {b:save} more trees.',
+    wrongModel: 'We use both sides of the paper {x:so that to} save more trees.',
+    trap: '千祈唔好將 so that 同 in order to 撈亂砌成「so that to」！',
+    explainEn: "Never write 'so that to'! Always follow 'so that' with a full clause: 'so that we can save'.",
+    explainZh: '英文冇「so that to」呢種寫法！so that 後面一定要接完整子句 we can save。'
+  },
+  {
+    id: 'q19', type: 'write',
+    tag: 'WRITE · 改寫句子 (If … not → Unless)',
+    en: 'Rewrite with "Unless" at the start (keep the exact meaning & comma!):',
+    zh: '用 Unless 開頭改寫句子（記住刪走 do not 並保留逗號）：',
+    source: 'If we do not stop wasting electricity, global warming will speed up.',
+    linker: 'unless',
+    accept: [
+      'unless we stop wasting electricity, global warming will speed up'
+    ],
+    ans: ['Unless', 'we stop wasting electricity,', 'global warming will speed up.'],
+    frame: 'Unless + we stop wasting electricity , global warming will speed up.',
+    colorModel: '{u:Unless} {j:we} {b:stop} wasting electricity{c:,} global warming will speed up.',
+    wrongModel: 'Unless we {x:do not stop} wasting electricity {x:(missing comma)} global warming will speed up.',
+    trap: '檢查三點：(1) 用 Unless 開頭；(2) 刪走 do not；(3) electricity 後面記得落逗號 ( , )！',
+    explainEn: "'If we do not stop…,' transforms cleanly into 'Unless we stop…,'!",
+    explainZh: '將 If ... do not 轉做 Unless：拎走 do not，保留後面個逗號！'
+  },
+  {
+    id: 'q20', type: 'write',
+    tag: 'WRITE · 改寫句子 (Singular If … does not → Unless)',
+    en: 'Level Up Rewrite! Change "If … does not" to "Unless" (watch the verb "-s"!):',
+    zh: '高階改寫！將 If … does not 轉做 Unless（超小心單數動詞要加返 s！）：',
+    source: 'If Ken does not recycle his plastic bottles, his bin will overflow.',
+    linker: 'unless',
+    accept: [
+      'unless ken recycles his plastic bottles, his bin will overflow'
+    ],
+    ans: ['Unless', 'Ken recycles', 'his plastic bottles,', 'his bin will overflow.'],
+    frame: 'Unless + Ken (singular!) + recycles (-s!) + his plastic bottles , result',
+    colorModel: '{u:Unless} {j:Ken} {b:recycles} his plastic bottles{c:,} his bin will overflow.',
+    wrongModel: 'Unless Ken {x:recycle} / {x:does not recycle} his plastic bottles, his bin will overflow.',
+    trap: '超常考陷阱！拎走咗 does not 之後，單數主語 Ken 後面嘅動詞要「補返 s」變成 recycles！',
+    explainEn: "Top-grade move! Removing 'does not' restores third-person '-s' on 'Ken recycles'!",
+    explainZh: '滿分技巧！拎走 does not 之後，單數主語 Ken 後面個動詞一定要加返 s（recycles）！'
+  },
+  {
+    id: 'q21', type: 'build',
+    tag: 'BUILD · 砌句 (so that 保護棲息地)',
+    en: 'Build the sentence showing WHY we protect wetlands:',
+    zh: '砌出保護濕地嘅「目的」：',
+    ans: ['We protect the wetlands', 'so that', 'waterbirds', 'can', 'find food safely.'],
+    tiles: [
+      { t: 'find food safely.', c: '' },
+      { t: 'waterbirds', c: '' },
+      { t: 'so that', c: 'tok-sothat' },
+      { t: 'unless', c: 'tok-trap' },
+      { t: 'We protect the wetlands', c: '' },
+      { t: 'can', c: '' }
+    ],
+    frame: 'We protect the wetlands + so that + waterbirds + can + find food safely.',
+    colorModel: 'We protect the wetlands {s:so that} {j:waterbirds} {m:can} {b:find} food safely.',
+    wrongModel: 'We protect the wetlands {x:unless} waterbirds can find food safely.',
+    trap: '保護濕地係為咗令水鳥可以安全覓食（目的）→ 用 so that + waterbirds + can！',
+    explainEn: "Note how the subject after 'so that' ('waterbirds') can be different from 'We'!",
+    explainZh: '留意：so that 後面嘅主語（waterbirds）可以同前半句主語（We）唔同！'
+  },
+  {
+    id: 'q22', type: 'link',
+    tag: 'LINK · 句意辨析 (Polar Ice)',
+    en: 'Choose the connector that makes scientific & grammatical sense:',
+    zh: '揀選合乎科學邏輯同文法嘅連接詞：',
+    sent: 'Polar ice will continue to melt ___ countries cut down greenhouse gases.',
+    options: ['if', 'unless', 'so that'],
+    answerStr: 'unless',
+    whyMap: {
+      'if': "'If countries cut down gases, ice will melt'? Cutting gases STOPS melting — opposite meaning!（減排應該減慢融冰，用 if 意思相反！）",
+      'so that': "Melting polar ice is not a goal/purpose!（極地融冰唔係任何國家嘅目的！）"
+    },
+    frame: 'Warning result + unless + positive action',
+    colorModel: 'Polar ice will continue to melt {u:unless} {j:countries} {b:cut down} greenhouse gases.',
+    wrongModel: 'Polar ice will continue to melt {x:if} countries cut down greenhouse gases.',
+    explainEn: "Unless countries cut down gases (= If they do not), polar ice will keep melting.",
+    explainZh: '「除非各國減排，否則極地冰層會繼續融化」→ 用 unless！'
+  },
+  {
+    id: 'q23', type: 'hunt',
+    tag: 'SPOT · 搵錯處 (Comma Splice / Missing Comma)',
+    en: 'Punctuation & Grammar Check! Tap the ONE wrong chunk:',
+    zh: '標點與動詞雙重檢查！搵出「有錯嗰一格」：',
+    chunks: ['If people', 'uses too many', 'plastic bags,', 'land pollution will get worse.'],
+    wrongIdx: 1,
+    frame: 'If + people (plural!) + use (no -s) … , result',
+    colorModel: '{i:If} {j:people} {b:use} too many plastic bags{c:,} land pollution will get worse.',
+    wrongModel: 'If {x:people uses} too many plastic bags, land pollution will get worse.',
+    trap: '小心主語 people 係「複數」（等人們 = they），動詞加唔加 s？',
+    explainEn: "'people' is a plural noun (= they), so use base plural verb 'use' without '-s'!",
+    explainZh: 'people 係複數名詞（等同 they），後面現在式動詞唔可以加 s（要用 people use）！'
+  },
+  {
+    id: 'q24', type: 'write',
+    tag: 'WRITE · 終極魔王題 (Join with so that)',
+    en: 'FINAL BOSS! Join the two sentences using "so that":',
+    zh: '最終必殺！用 so that 將兩句合併成一句：',
+    source: 'We donate our old storybooks. Other children can read them.',
+    linker: 'so that',
+    accept: [
+      'we donate our old storybooks so that other children can read them',
+      'we donate our old storybooks so that other children will read them'
+    ],
+    ans: ['We donate our old storybooks', 'so that', 'other children', 'can', 'read them.'],
+    frame: 'We donate our old storybooks + so that + other children + can + read them.',
+    colorModel: 'We donate our old storybooks {s:so that} {j:other children} {m:can} {b:read} them.',
+    wrongModel: 'We donate our old storybooks {x:because} / {x:so that can read} them.',
+    trap: '用 so that 放兩句中間，記得保留第二句嘅主語 other children + can read them！',
+    explainEn: "ULTIMATE FINISH! Action + so that + new subject (other children) + can + read them!",
+    explainZh: '終極必殺完成！行動 + so that + 第二主語 other children + can + read them！'
+  }
+];
